@@ -41,3 +41,7 @@ codegen/
 
 # macOS
 .DS_Store
+
+# MATLAB Project files (local only)
+*.prj
+resources/project/
