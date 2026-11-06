@@ -1,4 +1,4 @@
-addpath(genpath('./comparison-methods'));
+addpath(genpath('./comparison_methods'));
 
 nmc = 100;
 p = 1000;

@@ -51,7 +51,7 @@ function [U, V, rhat, err, outs] = MMGN_probit_auto(Y, ind_omega, sigma, M, opts
     if ~exist('opts','var')
         opts = [];
     end
-    opts = setDefaults(opts);
+    opts = setDefaults(opts); %下で定義
     % for MMGN
     maxiters = opts.maxiters;
     tol = opts.tol;
@@ -82,13 +82,13 @@ function [U, V, rhat, err, outs] = MMGN_probit_auto(Y, ind_omega, sigma, M, opts
     
     %% Generate the training data set
     rng(seed);
-    omega = find(ind_omega);
+    omega = find(ind_omega); %観測したindex
     loc_train = randsample(omega, ceil(rate*length(omega)));
     loc_test =  setdiff(omega, loc_train);
     ind_train = zeros(m*n, 1);
-    ind_train(loc_train)=1;
+    ind_train(loc_train)=1; %trainデータのみ1のベクトル
     ind_test = zeros(m*n, 1);
-    ind_test(loc_test)=1;
+    ind_test(loc_test)=1; %testデータのみ1のベクトル
 
     %% for initialization
     [UU,S,VV] = svd(Y);
@@ -96,7 +96,7 @@ function [U, V, rhat, err, outs] = MMGN_probit_auto(Y, ind_omega, sigma, M, opts
     d = D(ind_test>0);
     
     rhat = 1;
-    mll = -inf;
+    mll = -inf; %maximum likelihood
     U00 = UU(:, 1)*sqrt(S(1, 1));
     V00 = VV(:, 1)*sqrt(S(1, 1));
     %% main loop to select r
@@ -109,6 +109,7 @@ function [U, V, rhat, err, outs] = MMGN_probit_auto(Y, ind_omega, sigma, M, opts
 
         [U, V, relerr] = MMGN_probit(Y, ind_train, sigma, r, U0, V0, M, 'maxiters',maxiters, 'tol',tol,...
                                               'solver',solver,'stopping',stopping ,'alpha0', alpha0);
+        %↑条件を満たしたU,Vに
         
         Mhat = U*V';
         outs.Mcell{k,1} = Mhat;

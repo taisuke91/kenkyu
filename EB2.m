@@ -53,7 +53,9 @@ function [mu,SIGMA,pred_EB,cnt] = EB2(Y,nmc,max_iter,EPS_mu,EPS_SIGMA)
         
         rel_mu = norm(mu-mu_prev)/norm(mu_prev);
         rel_SIGMA = norm(SIGMA-SIGMA_prev,'fro')/norm(SIGMA_prev,'fro');
-        [cnt,rel_mu,rel_SIGMA]
+        
+        fprintf('iteration = %d\n', cnt);
+
         if rel_mu < EPS_mu
             disp('mu update saturated');
             break;

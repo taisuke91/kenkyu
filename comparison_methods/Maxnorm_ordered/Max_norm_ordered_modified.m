@@ -22,7 +22,9 @@ function [M_hat, theta_hat, relerr, niterations, best_tau, info] = Max_norm_orde
 
     omega = find(ind_omega);
     s = length(omega);
-    B = alpha * sqrt(r) + eps; %U,Vの各行の2乗ノルムの上限はBになる(|M_{ij}| < alpha)
+    sigma_f = 1 / (sqrt(2*pi) * fprime(0));
+
+    B = alpha * sqrt(r) + eps; %U,Vの各行の2乗ノルムの上限はBになる(|M_{ij}| < alpha*sqrt(r))
 
     if isempty(tauSeq)
         tauSeq = linspace(0.05, min(5, max(d1,d2)), 20); %ステップ幅
@@ -44,6 +46,8 @@ function [M_hat, theta_hat, relerr, niterations, best_tau, info] = Max_norm_orde
     best_tau = tauSeq(1);
     best_obj = inf;
     best_relchg = inf;
+    U_best = U0;
+    V_best = V0;
     
     S = cell(k,1);
     for i = 1:k
@@ -53,11 +57,11 @@ function [M_hat, theta_hat, relerr, niterations, best_tau, info] = Max_norm_orde
     for count = 1:T %ステップ幅わからないので、速度を犠牲にして確実性（頑健さ）を取る
         tau = tauSeq(count);
 
-        M_est = U0 * V0';
-        theta_est = theta;
-        obj_last = obj_ordered(y, k, theta, M_est(ind_omega > 0), f); %目的関数(負の対数尤度)
-        U_last = U0;
-        V_last = V0;
+        M_est = U_best * V_best';
+        theta_est = theta_hat;
+        obj_last = obj_ordered(y, k, theta_est, M_est(ind_omega > 0), f); %目的関数(負の対数尤度)
+        U_last = U_best;
+        V_last = V_best;
         last_relchg = inf;
         
 
@@ -67,9 +71,15 @@ function [M_hat, theta_hat, relerr, niterations, best_tau, info] = Max_norm_orde
             G = zeros(d1, d2);
             for i = 1:k
                 idx = S{i};
-                Mi  = M_est(idx);
-                temp   = max(f(theta_est(i+1) - Mi) - f(theta_est(i) - Mi), 1e-300);
-                G(idx) = (fprime(theta_est(i+1) - Mi) - fprime(theta_est(i) - Mi)) ./ temp / s;
+                if ~isempty(idx)
+                    Mi = M_est(idx);
+                    u = theta_est(i+1) - Mi; % 区間の上端
+                    l = theta_est(i) - Mi; % 区間の下端
+                    P = probInterval(u, l, f);
+                    pu = fprime(u);
+                    pl = fprime(l);
+                    G(idx) = (pu - pl) ./ P / s; 
+                end
             end
 
             U1 = U_last - tau * G  * V_last / sqrt(epoch);
@@ -85,32 +95,7 @@ function [M_hat, theta_hat, relerr, niterations, best_tau, info] = Max_norm_orde
             end
 
             %theta更新
-            eta = tau/sqrt(epoch);
-            d = zeros(k+1,1);
-            
-            for i = 1:k
-                idx = S{i};
-                if ~isempty(idx)
-                    Mi = M_est(idx);
-                    d(i+1) = d(i+1) - sum(fprime(theta_est(i+1) - Mi)./max((f(theta_est(i+1) - Mi) - f(theta_est(i) - Mi)), 1e-300));
-                    d(i) = d(i) + sum(fprime(theta_est(i) - Mi)./max((f(theta_est(i+1) - Mi) - f(theta_est(i) - Mi)), 1e-300));
-                end
-            end
-
-            theta_new = theta_est;
-            for i = 1:30
-                theta_candidate = theta_est - eta * d/s;
-                if all(diff(theta_candidate) > 0)
-                    theta_new = theta_candidate;
-                    break
-                end
-                eta = eta/2;
-            end
-
-            obj_new = obj_ordered(y, k, theta_new, M_new(ind_omega > 0), f);
-            if ~isfinite(obj_new)
-                break;
-            end
+            [theta_new, obj_new] = newton_theta(y, M_new(ind_omega > 0), theta_est, k, f, fprime, sigma_f, 1);
 
             %変化が小さかったら、停留点に達したということで停止するので、まず変化を
             %checkという変数で保存
@@ -125,6 +110,8 @@ function [M_hat, theta_hat, relerr, niterations, best_tau, info] = Max_norm_orde
                 M_est = M_new;
                 obj_last = obj_new;
                 theta_est = theta_new;
+                U_last = U;
+                V_last = V;
                 break;
             end
 
@@ -152,6 +139,8 @@ function [M_hat, theta_hat, relerr, niterations, best_tau, info] = Max_norm_orde
             M_hat = M_est;
             theta_hat = theta_est;
             best_tau = tau;
+            U_best = U_last;
+            V_best = V_last;
         end
     end
 

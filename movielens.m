@@ -40,7 +40,7 @@ time_Trace = toc(t0);
 
 % MaxNorm
 t0 = tic;
-[pred_Max,Mhat_Max,rank_Max] = MaxNorm_ordered(Y,ind_omega,sigma,max_rank);
+[pred_Max,Mhat_Max,rank_Max] = MaxNorm(Y,ind_omega,sigma,max_rank);
 time_Max = toc(t0);
 
 % EB1

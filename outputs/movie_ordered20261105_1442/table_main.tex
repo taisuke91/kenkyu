@@ -1,0 +1,16 @@
+% \usepackage{booktabs} が必要
+\begin{table}[t]
+\centering
+\caption{Performance of ordinal matrix completion algorithms on the MovieLens100K dataset. Computation time is given in seconds.}
+\label{tab:movielens100k}
+\begin{tabular}{lrrrr}
+\toprule
+ & Accuracy & Cross-entropy & ECE & Time \\
+\midrule
+MMGN & 0.4263 & 1.3601 & 0.0155 & 30.16 \\
+EB1 & 0.4103 & 1.3313 & 0.0164 & 56.27 \\
+EB2 & 0.4183 & 1.3150 & 0.0128 & 59.02 \\
+EB2_l & 0.3742 & 4.2739 & 0.1476 & 1316.29 \\
+\bottomrule
+\end{tabular}
+\end{table}

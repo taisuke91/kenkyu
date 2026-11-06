@@ -68,6 +68,7 @@ options = setOptions(options, ...
   'nPrevVals' ,     3 , ... % Number previous func values for linesearch
   'optTol'    ,  1e-5 , ... % Optimality tolerance in x
   'dxTol'     ,     0 , ... % Optimality tolerance in dx
+  'fTol'      ,     0 , ... % 目的関数の相対変化で止める（0 なら使わない）
   'maxFunEval',   Inf , ... % Maximum number of function evaluations
   'maxRuntime',   Inf , ... % Maximum runtime allowed (in seconds)
   'callback'  ,    [] , ... % Callback function for optimality test
@@ -81,6 +82,8 @@ maxRuntime    = options.maxRuntime;
 nPrevVals     = options.nPrevVals;
 optTol        = options.optTol;
 dxTol         = options.dxTol;
+fTol          = options.fTol;
+nSmall        = 0;          % 変化が小さい反復が何回続いたか
 stepMin       = options.stepMin;
 stepMax       = options.stepMax;
 prefix        = options.prefix;
@@ -315,6 +318,17 @@ while 1
 
        % Update step length with BB multiplication factor.
        gStep = gStep * bbMult;
+       % 目的関数の相対変化が fTol 未満の反復が 3 回続いたら止める
+       if fTol > 0
+           if abs(fOld - f) <= fTol * max(1, abs(fOld))
+               nSmall = nSmall + 1;
+           else
+               nSmall = 0;
+           end
+           if nSmall >= 3 && stat == 0
+               stat = EXIT_OPTIMAL1;
+           end
+       end
 
        
     catch % Detect function evaluation limit error

@@ -23,7 +23,7 @@ function [M_hat, relerr, niterations, best_tau, info] = Max_norm_modified( ...
 
     omega = find(ind_omega);
     s = length(omega);
-    B = alpha * sqrt(r) + eps; %U,Vの各行の2乗ノルムの上限はBになる(|M_{ij}| < alpha)
+    B = alpha * sqrt(r) + eps; %U,Vの各行の2乗ノルムの上限はBになる(|M_{ij}| < alpha*sqrt(r))
 
     if isempty(tauSeq)
         tauSeq = linspace(0.05, min(5, max(d1,d2)), 20); %ステップ幅

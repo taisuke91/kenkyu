@@ -1,0 +1,17 @@
+% \usepackage{booktabs} が必要
+\begin{table}[t]
+\centering
+\caption{Performance of the algorithms for $|\Omega|/pq = 0.5$ (varying\_rho\_ordered). Computation time is given in seconds.}
+\label{tab:varying_rho_ordered_at}
+\begin{tabular}{lrrr}
+\toprule
+ & KL & Hellinger & time \\
+\midrule
+MMGN & 0.084 & 0.038 & 3.01 \\
+TraceNorm & 0.118 & 0.056 & 2.68 \\
+MaxNorm & 0.152 & 0.077 & 29.74 \\
+EB1 & 0.089 & 0.043 & 725.90 \\
+EB2 & 0.077 & 0.039 & 1306.22 \\
+\bottomrule
+\end{tabular}
+\end{table}

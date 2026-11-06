@@ -9,6 +9,6 @@ function [pred_MaxNorm,Mhat_MaxNorm,rank_MaxNorm,theta] = MaxNorm_ordered(Y,k,in
     [Mhat_MaxNorm,rank_MaxNorm, theta] = MaxNorm_ordered_auto_modified(X, k, ind_omega,@(x)normcdf(x,0,sigma),@(x)normpdf(x,0,sigma),[],opts);
     pred_MaxNorm = zeros(p,q,k);
     for i = 1:k
-        pred_MaxNorm(:,:,i) = normcdf(theta(i+1) - Mhat_MaxNorm,0,sigma) - normcdf(theta(i) - Mhat_MaxNorm,0,sigma);
+        pred_MaxNorm(:,:,i) = probInterval(theta(i+1)-Mhat_MaxNorm, theta(i)-Mhat_MaxNorm, @(x) normcdf(x,0,sigma));
     end
 end

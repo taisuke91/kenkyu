@@ -1,0 +1,17 @@
+% \usepackage{booktabs} が必要
+\begin{table}[t]
+\centering
+\caption{Performance of ordinal matrix completion algorithms on the jester-data-1 dataset. Computation time is given in seconds.}
+\label{tab:jesterdata1}
+\begin{tabular}{lrrrr}
+\toprule
+ & Accuracy & Cross-entropy & ECE & Time \\
+\midrule
+MaxNorm & 0.2945 & 1.5225 & 0.0463 & 214.67 \\
+TraceNorm & 0.4000 & 1.4066 & 0.0325 & 67.64 \\
+MMGN & 0.4052 & 1.3926 & 0.0188 & 83.84 \\
+EB1 & 0.4224 & 1.3489 & 0.0161 & 3408.62 \\
+EB2 & 0.4220 & 1.3418 & 0.0150 & 3825.68 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,7 +1,12 @@
-function theta_max = update_theta(Y, Mset, theta, k, omega, nmc, nobs) %本当はnmcいらない
+function theta_max = update_theta(Y, Mset, theta, k, omega, nmc, nobs, fixed)
     % solve the parameter theta that yields the minimum negative log likelihood
     % use the gradient descent method because it is a convex optimization problem and the
     % number of parameters is small
+    % theta(1) = -Inf, theta(k+1)=Inf
+
+    if nargin < 8
+        fixed = [];
+    end
 
     %まずYがどこに族しているかでのsetを作る
     y = Y(omega);
@@ -31,6 +36,7 @@ function theta_max = update_theta(Y, Mset, theta, k, omega, nmc, nobs) %本当�
                 end
             end
         end
+        d(fixed) = 0;
         d = d/nobs;
     
         %アルミホ条件を満たすように探索幅を計算して更新

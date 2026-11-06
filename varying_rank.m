@@ -3,7 +3,7 @@ addpath(genpath('./comparison_methods'));
 nmc = 100;
 p = 1000;
 q = 100;
-rs = 1:2:15; %1から15まで2刻み
+rs = 1:2:15;
 max_rank = 10;
 rho = 0.5;
 sigma = 1;

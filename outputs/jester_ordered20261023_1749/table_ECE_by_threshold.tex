@@ -1,0 +1,17 @@
+% \usepackage{booktabs} が必要
+\begin{table}[t]
+\centering
+\caption{ECE for each cumulative probability on the jester-data-1 dataset.}
+\label{tab:ece_jesterdata1}
+\begin{tabular}{lrrrrr}
+\toprule
+ & $P(Y\le 1)$ & $P(Y\le 2)$ & $P(Y\le 3)$ & $P(Y\le 4)$ & Mean \\
+\midrule
+MaxNorm & 0.0212 & 0.0632 & 0.0569 & 0.0440 & 0.0463 \\
+TraceNorm & 0.0304 & 0.0338 & 0.0335 & 0.0321 & 0.0325 \\
+MMGN & 0.0194 & 0.0179 & 0.0192 & 0.0186 & 0.0188 \\
+EB1 & 0.0143 & 0.0162 & 0.0180 & 0.0157 & 0.0161 \\
+EB2 & 0.0154 & 0.0147 & 0.0152 & 0.0146 & 0.0150 \\
+\bottomrule
+\end{tabular}
+\end{table}

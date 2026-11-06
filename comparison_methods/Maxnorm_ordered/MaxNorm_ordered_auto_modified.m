@@ -67,34 +67,34 @@ function [Mhat_Max, rhat, theta, err, outs] = MaxNorm_ordered_auto_modified(Y, k
     bestInitU = [];
     bestInitV = [];
 
+    missing_entry = setdiff(1:d1*d2, loc_train); %観測されていない要素
+    y_train = y;
+    y_train(missing_entry) = 0;
+    Y_train = reshape(y_train, d1, d2); %行列に
+
+    [UU,S,VV] = svd(Y_train, 'econ');
+
+    theta = zeros(k+1,1);
+    y_obs = Y(loc_train);
+    theta(1) = -inf;
+    theta(k+1) = inf;
+    cumfreq = cumsum(accumarray(y_obs,1,[k 1]))/ntrain;   % 累積相対度数
+    theta(2:k) = norminv(cumfreq(1:k-1));
+
+    % 同じ値（または逆転）があれば、前の値より少し大きくする
+    delta = 1e-3;
+    for c = 3:k                      % theta(2) は基準、theta(3) から確認
+        if theta(c) <= theta(c-1)
+            theta(c) = theta(c-1) + delta;
+        end
+    end
+
+    sigma_f = 1 / (sqrt(2*pi) * fprime(0));
     for rank_can = 1:numR
         r = rSeq(rank_can); %rank候補
-
-        missing_entry = setdiff(1:d1*d2, loc_train); %観測されていない要素
-        y_train = y;
-        y_train(missing_entry) = 0;
-        Y_train = reshape(y_train, d1, d2); %行列に
-
-        [UU,S,VV] = svd(Y_train, 'econ');
         rr = min(r+1, size(S,1));
         U0 = UU(:,1:rr) * sqrt(S(1:rr,1:rr));
         V0 = VV(:,1:rr) * sqrt(S(1:rr,1:rr)); %U_0 * V_0 ≒ Y_train
-
-        theta = zeros(k+1,1);
-        y_omega = Y(omega);
-        nobs = nnz(omega);
-        theta(1) = -inf;
-        theta(k+1) = inf;
-        cumfreq = cumsum(accumarray(y_omega,1,[k 1]))/nobs;   % 累積相対度数
-        theta(2:k) = norminv(cumfreq(1:k-1));
-
-        % 同じ値（または逆転）があれば、前の値より少し大きくする
-        delta = 1e-3;
-        for c = 3:k                      % theta(2) は基準、theta(3) から確認
-            if theta(c) <= theta(c-1)
-                theta(c) = theta(c-1) + delta;
-            end
-        end
 
 
         [Mhat_tmp, theta, ~, ~, tau_used, info] = Max_norm_ordered_modified( ...
@@ -105,9 +105,10 @@ function [Mhat_Max, rhat, theta, err, outs] = MaxNorm_ordered_auto_modified(Y, k
         [U,S2,V] = svd(Mhat_tmp, 'econ');
         rr2 = min(r, size(S2,1));
         Mhat_r = U(:,1:rr2) * S2(1:rr2,1:rr2) * V(:,1:rr2)'; %先ほどはrank=r+1だった
+        theta_r = newton_theta(Y(loc_train), Mhat_r(loc_train), theta, k, f, fprime, sigma_f, 20);
         outs.Mcell{rank_can} = Mhat_r;
         outs.selected_r(rank_can) = r;
-        outs.CVloglik(rank_can) = - obj_ordered(ytest, k, theta, Mhat_r(ind_test > 0), f);
+        outs.CVloglik(rank_can) = - obj_ordered(ytest, k, theta_r, Mhat_r(ind_test > 0), f);
 
         if use_truth
             outs.CVrelerr(rank_can) = (norm(Mhat_r - M, 'fro') / norm(M, 'fro'))^2; %真のMがある場合、相対誤差を記録
@@ -146,6 +147,9 @@ function [Mhat_Max, rhat, theta, err, outs] = MaxNorm_ordered_auto_modified(Y, k
     [U,S,V] = svd(Mhat_tmp, 'econ');
     rr = min(rhat, size(S,1));
     Mhat_Max = U(:,1:rr) * S(1:rr,1:rr) * V(:,1:rr)';
+    
+    theta = newton_theta(Y(omega),Mhat_Max(omega), theta, k, f, fprime, sigma_f, 20);
+
 
     if use_truth
         err = (norm(Mhat_Max - M, 'fro') / norm(M, 'fro'))^2;

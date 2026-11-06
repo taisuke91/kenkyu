@@ -45,3 +45,6 @@ codegen/
 # MATLAB Project files (local only)
 *.prj
 resources/project/
+
+# finish.m が終了時に作るワークスペース保存（数百MBあり GitHub の100MB上限を超える）
+workspace_autosave.mat

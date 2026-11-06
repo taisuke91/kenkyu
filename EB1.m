@@ -40,7 +40,9 @@ function [SIGMA,pred_EB,cnt] = EB1(Y,nmc,max_iter,EPS_SIGMA)
             end
         end
         rel_SIGMA = norm(SIGMA-SIGMA_prev,'fro')/norm(SIGMA_prev,'fro'); %フロベニウスノルム
-        [cnt,rel_SIGMA] %コマンドウィンドウに表示
+        
+        fprintf('iteration = %d\n', cnt);
+        
         if rel_SIGMA < EPS_SIGMA
             disp('SIGMA update saturated');
             break;

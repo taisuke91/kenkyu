@@ -1,0 +1,17 @@
+% \usepackage{booktabs} が必要
+\begin{table}[t]
+\centering
+\caption{ECE for each cumulative probability on the MovieLens100K dataset.}
+\label{tab:ece_movielens100k}
+\begin{tabular}{lrrrrr}
+\toprule
+ & $P(Y\le 1)$ & $P(Y\le 2)$ & $P(Y\le 3)$ & $P(Y\le 4)$ & Mean \\
+\midrule
+MaxNorm & 0.0283 & 0.0409 & 0.0601 & 0.0294 & 0.0397 \\
+TraceNorm & 0.0173 & 0.0212 & 0.0409 & 0.0543 & 0.0334 \\
+MMGN & 0.0069 & 0.0168 & 0.0217 & 0.0165 & 0.0155 \\
+EB1 & 0.0149 & 0.0221 & 0.0129 & 0.0258 & 0.0189 \\
+EB2 & 0.0066 & 0.0090 & 0.0133 & 0.0266 & 0.0139 \\
+\bottomrule
+\end{tabular}
+\end{table}

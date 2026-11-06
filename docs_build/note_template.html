@@ -1,0 +1,400 @@
+<meta charset="utf-8">
+<title>$pagetitle$</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;700&family=Zen+Old+Mincho:wght@600;700&display=swap">
+<style>
+/* レイアウト: 広い画面では左に目次（スクロールに追従）、右に本文。狭い画面では目次を折りたたんで本文の上に置く */
+:root {
+  --paper: #f6f7f9;
+  --surface: #ffffff;
+  --ink: #1c2330;
+  --muted: #5b6576;
+  --rule: #dbe0e8;
+  --accent: #2c5a8c;
+  --accent-soft: #e6eef7;
+  --code-bg: #eef1f5;
+  --ok: #2d7a4c;
+  --warn: #965806;
+  --bad: #b0281f;
+  --new: #6a3d9e;
+  --c-kw: #84358a;
+  --c-co: #6b7686;
+  --c-num: #1d6b74;
+  --c-str: #965806;
+  --c-fu: #2c5a8c;
+  --font-display: "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-body: "IBM Plex Sans JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #11151b;
+    --surface: #171c24;
+    --ink: #e3e7ee;
+    --muted: #98a2b3;
+    --rule: #2a313c;
+    --accent: #8fb6e3;
+    --accent-soft: #1c2838;
+    --code-bg: #1a2029;
+    --ok: #6fcf97;
+    --warn: #e9b25e;
+    --bad: #f08a80;
+    --new: #c2a5f0;
+    --c-kw: #d8a1dc;
+    --c-co: #8590a1;
+    --c-num: #7cc9cf;
+    --c-str: #e9b25e;
+    --c-fu: #8fb6e3;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #11151b;
+  --surface: #171c24;
+  --ink: #e3e7ee;
+  --muted: #98a2b3;
+  --rule: #2a313c;
+  --accent: #8fb6e3;
+  --accent-soft: #1c2838;
+  --code-bg: #1a2029;
+  --ok: #6fcf97;
+  --warn: #e9b25e;
+  --bad: #f08a80;
+  --new: #c2a5f0;
+  --c-kw: #d8a1dc;
+  --c-co: #8590a1;
+  --c-num: #7cc9cf;
+  --c-str: #e9b25e;
+  --c-fu: #8fb6e3;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  line-height: 1.85;
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+.page {
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 2.5rem 4rem;
+}
+
+/* 見出しの帯 */
+.masthead {
+  max-width: 72rem;
+  margin: 0 auto 2.5rem;
+  display: grid;
+  gap: 0.6rem;
+  padding-bottom: 1.6rem;
+  border-bottom: 1px solid var(--rule);
+}
+.eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.eyebrow strong { color: var(--accent); font-weight: 500; }
+.masthead h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.55rem, 1.1rem + 1.6vw, 2.3rem);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.masthead .subtitle {
+  margin: 0;
+  color: var(--muted);
+  max-width: 48rem;
+  text-wrap: balance;
+}
+
+/* 目次と本文の 2 列 */
+.layout {
+  max-width: 72rem;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+.doc { min-width: 0; max-width: 46rem; }
+
+.toc {
+  font-size: 13px;
+  line-height: 1.55;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 0.6rem 0.9rem;
+}
+.toc summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ink);
+  padding: 0.2rem 0;
+}
+.toc ul { list-style: none; margin: 0; padding: 0; }
+.toc > ul, .toc nav > ul { margin-top: 0.4rem; }
+.toc li { margin: 0; }
+.toc ul ul { padding-left: 0.9rem; }
+.toc a {
+  display: block;
+  padding: 0.18rem 0;
+  color: var(--muted);
+  text-decoration: none;
+}
+.toc a:hover { color: var(--accent); }
+.toc a.is-current { color: var(--accent); font-weight: 700; }
+.toc > ul > li > a, .toc nav > ul > li > a { color: var(--ink); font-weight: 500; margin-top: 0.35rem; }
+.toc .pill { font-size: 10px; margin: 0 0.25em; }
+.toc code { background: none; padding: 0; font-size: 0.95em; }
+
+@media (min-width: 1000px) {
+  .layout { grid-template-columns: 16.5rem minmax(0, 1fr); gap: 3rem; }
+  .toc {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 1.25rem);
+    align-self: start;
+    max-height: calc(100vh - 2.5rem);
+    overflow-y: auto;
+  }
+  .toc summary { pointer-events: none; list-style: none; }
+  .toc summary::-webkit-details-marker { display: none; }
+}
+
+/* 本文 */
+.doc h1, .doc h2, .doc h3 { scroll-margin-top: 1.25rem; text-wrap: balance; }
+.doc h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.55rem;
+  line-height: 1.45;
+  margin: 3.2rem 0 1rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--rule);
+}
+.doc > h1:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.doc h2 { font-size: 1.18rem; font-weight: 700; line-height: 1.55; margin: 2.4rem 0 0.8rem; }
+.doc h3 { font-size: 1.02rem; font-weight: 700; line-height: 1.6; margin: 2rem 0 0.6rem; }
+.doc p, .doc ul, .doc ol { margin: 0.8rem 0; }
+.doc ul, .doc ol { padding-left: 1.4rem; }
+.doc li { margin: 0.25rem 0; }
+.doc li > ul, .doc li > ol { margin: 0.25rem 0; }
+.doc a { color: var(--accent); text-underline-offset: 0.18em; }
+.doc strong { font-weight: 700; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+blockquote {
+  margin: 1.2rem 0;
+  padding: 0.75rem 1rem;
+  background: var(--accent-soft);
+  border-radius: 6px;
+}
+blockquote p { margin: 0.3rem 0; }
+
+/* コード */
+code { font-family: var(--font-mono); font-size: 0.9em; }
+:not(pre) > code {
+  background: var(--code-bg);
+  padding: 0.08em 0.35em;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 1rem 0;
+}
+pre code { font-size: inherit; }
+div.sourceCode { margin: 1rem 0; }
+code.sourceCode > span > a:first-child:empty { display: none; }
+.kw, .cf { color: var(--c-kw); }
+.co { color: var(--c-co); font-style: italic; }
+.dv, .fl, .bn { color: var(--c-num); }
+.st, .ch, .ss { color: var(--c-str); }
+.fu, .bu { color: var(--c-fu); }
+
+/* 表 */
+.table-wrap {
+  overflow-x: auto;
+  margin: 1.2rem 0;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.table-wrap table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 34rem;
+  font-size: 13.5px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+.table-wrap th, .table-wrap td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.5rem 0.7rem;
+  border-bottom: 1px solid var(--rule);
+}
+.table-wrap th { font-weight: 700; color: var(--muted); background: var(--code-bg); white-space: nowrap; }
+.table-wrap tr:last-child td { border-bottom: 0; }
+.table-wrap caption { caption-side: bottom; color: var(--muted); font-size: 12.5px; padding: 0.4rem 0.7rem; text-align: left; }
+
+/* 数式（MathML のまま表示されるときも、MathJax が描き直したときも、長い式は横にスクロール） */
+math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; }
+math[display="block"] {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+}
+mjx-container[display="true"] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 0.2rem 0;
+}
+
+/* 図（MATLAB の図は白背景なので、暗い画面でも白い台紙に載せる） */
+.doc figure {
+  margin: 1.4rem 0;
+  padding: 0.6rem;
+  background: #ffffff;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+.doc figure img { display: block; width: 100%; height: auto; }
+.doc figcaption { color: #5b6576; font-size: 12.5px; line-height: 1.6; padding: 0.4rem 0.2rem 0; }
+.doc img { max-width: 100%; height: auto; }
+
+/* 修正状況のラベル */
+.pill {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 0.74em;
+  font-weight: 700;
+  line-height: 1.5;
+  padding: 0.02em 0.6em;
+  margin: 0 0.35em;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  vertical-align: 0.12em;
+  white-space: nowrap;
+}
+td > .pill:first-child { margin-left: 0; }
+.pill-done { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.pill-partial { color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.pill-open { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.pill-new { color: var(--new); background: color-mix(in srgb, var(--new) 12%, transparent); }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.2rem;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.legend .pill { margin: 0 0.15rem 0 0; }
+
+.colophon {
+  max-width: 72rem;
+  margin: 4rem auto 0;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--rule);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.colophon code { font-size: 0.95em; }
+</style>
+<script>
+  window.MathJax = { svg: { fontCache: "global" }, options: { enableMenu: false } };
+</script>
+$math$
+$if(mathjax-mml-url)$
+<script defer src="$mathjax-mml-url$"></script>
+$endif$
+<div class="page">
+  <header class="masthead">
+    <div class="eyebrow">
+      <span><strong>研究ノート</strong></span>
+$if(date)$
+      <span>最終更新 $date$</span>
+$endif$
+$if(source)$
+      <span>原稿 $source$</span>
+$endif$
+    </div>
+    <h1>$title$</h1>
+$if(subtitle)$
+    <p class="subtitle">$subtitle$</p>
+$endif$
+    <div class="legend" aria-label="修正状況のラベル">
+      <span class="pill pill-done">修正済み</span>
+      <span class="pill pill-partial">一部修正</span>
+      <span class="pill pill-open">未修正</span>
+      <span class="pill pill-new">新規</span>
+    </div>
+  </header>
+  <div class="layout">
+    <details class="toc" id="toc" open>
+      <summary>目次</summary>
+      $table-of-contents$
+    </details>
+    <main class="doc">
+$body$
+    </main>
+  </div>
+  <footer class="colophon">
+    このページは <code>$source$</code> から <code>docs_build/build.sh</code>（pandoc）で作っています。内容を直すときは原稿の Markdown を編集し、スクリプトを実行し直してください。
+  </footer>
+</div>
+<script>
+  (function () {
+    var toc = document.getElementById("toc");
+    // 狭い画面では、目次を最初は閉じておく
+    if (toc && window.matchMedia("(max-width: 999px)").matches) {
+      toc.open = false;
+    }
+    // 今読んでいる節を、目次の中で強調する
+    if (!toc || !("IntersectionObserver" in window)) return;
+    var links = {};
+    Array.prototype.forEach.call(toc.querySelectorAll('a[href^="#"]'), function (a) {
+      links[decodeURIComponent(a.getAttribute("href").slice(1))] = a;
+    });
+    var current = null;
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var link = links[entry.target.id];
+        if (!link) return;
+        if (current) current.classList.remove("is-current");
+        link.classList.add("is-current");
+        current = link;
+      });
+    }, { rootMargin: "0px 0px -75% 0px" });
+    Array.prototype.forEach.call(document.querySelectorAll(".doc h1[id], .doc h2[id], .doc h3[id]"), function (h) {
+      observer.observe(h);
+    });
+  })();
+</script>
