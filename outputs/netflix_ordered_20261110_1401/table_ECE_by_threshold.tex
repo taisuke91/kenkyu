@@ -1,0 +1,17 @@
+% \usepackage{booktabs} が必要
+\begin{table}[t]
+\centering
+\caption{ECE for each cumulative probability on the Netflix (3942 movies x 1000 users) dataset.}
+\label{tab:ece_netflix3942moviesx1000users}
+\begin{tabular}{lrrrrr}
+\toprule
+ & $P(Y\le 1)$ & $P(Y\le 2)$ & $P(Y\le 3)$ & $P(Y\le 4)$ & Mean \\
+\midrule
+MaxNorm & 0.0024 & 0.0295 & 0.0220 & 0.0233 & 0.0193 \\
+TraceNorm & 0.0203 & 0.0255 & 0.0354 & 0.0323 & 0.0284 \\
+MMGN & 0.0143 & 0.0210 & 0.0118 & 0.0177 & 0.0162 \\
+EB1 & 0.0138 & 0.0182 & 0.0188 & 0.0197 & 0.0176 \\
+EB2 & 0.0050 & 0.0117 & 0.0110 & 0.0157 & 0.0108 \\
+\bottomrule
+\end{tabular}
+\end{table}

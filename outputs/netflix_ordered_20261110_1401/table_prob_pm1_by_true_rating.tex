@@ -1,0 +1,17 @@
+% \usepackage{booktabs} が必要
+\begin{table}[t]
+\centering
+\caption{Predicted probability that the rating is within one of the true rating $y$, $P(|Y-y|\le 1)$, averaged over the test entries with each true rating and over all test entries (Mean), on the Netflix (3942 movies x 1000 users) dataset.}
+\label{tab:pm1_netflix3942moviesx1000users}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & $y=1$ & $y=2$ & $y=3$ & $y=4$ & $y=5$ & Mean \\
+\midrule
+MaxNorm & 0.1951 & 0.5068 & 0.7621 & 0.8670 & 0.6130 & 0.7147 \\
+TraceNorm & 0.2405 & 0.5463 & 0.7548 & 0.8861 & 0.6714 & 0.7382 \\
+MMGN & 0.3070 & 0.5877 & 0.7798 & 0.8931 & 0.7254 & 0.7671 \\
+EB1 & 0.2718 & 0.5724 & 0.8023 & 0.8970 & 0.7149 & 0.7696 \\
+EB2 & 0.2980 & 0.5937 & 0.8010 & 0.8930 & 0.7362 & 0.7759 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -143,6 +143,8 @@ R.names   = {'MaxNorm', 'TraceNorm', 'MMGN', 'EB1', 'EB2'};
 R.pred    = {pred_Max_ordered, pred_Trace_ordered, pred_MMGN_ordered, pred_EB1_ordered, pred_EB2_ordered};
 R.time    = [time_Max, time_Trace, time_MMGN, time_EB1_ordered, time_EB2_ordered];
 R.rank    = [rank_Max_ordered, rank_Trace_ordered, rank_MMGN_ordered, NaN, NaN];
+% EB で選んだ EM の回数 T*（比較手法は NaN）
+R.iter    = [NaN, NaN, NaN, cnt1_ordered, cnt2_ordered];
 R.theta   = {theta_Max_ordered, theta_Trace_ordered, theta_MMGN_ordered, theta1, theta2};
 
 S = export_results_ordered(R, outdir);

@@ -9,6 +9,7 @@ function S = export_results_ordered(R, outdir)
 %     pred    : 予測確率（1×J の cell。それぞれ p×q×k、pred(i,j,c) = P(Y_ij = c)）
 %     time    : 計算時間（1×J、秒）
 %     rank    : 選ばれたランク（1×J。ない手法は NaN）
+%     iter    : EM の回数（1×J。ない手法は NaN。省略してよい）
 %     theta   : 推定した閾値（1×J の cell。ない手法は []）
 %     Y0      : 元のデータ（p×q、1..k。観測なしは 0）
 %     obs     : 学習に使った観測（p×q、1 か 0）
@@ -22,7 +23,7 @@ function S = export_results_ordered(R, outdir)
 %
 % 保存するもの（outdir の中）
 %   表（.csv、主な表は .tex も）
-%     table_main              : Accuracy, Accuracy(±1), P(|Y-y|<=1), Cross-entropy（テスト・学習）, ECE, MAE, RMSE, Time, Rank
+%     table_main              : Accuracy, Accuracy(±1), P(|Y-y|<=1), Cross-entropy（テスト・学習）, ECE, MAE, RMSE, Time, Rank, EM_iter
 %     table_ECE_by_threshold  : 閾値 k ごとの ECE（P(Y<=k) について）
 %     table_CE_by_true_rating : 真の評価ごとの Cross-entropy
 %     table_prob_pm1_by_true_rating : 実際の値 y との差が 1 以下になる予測確率 P(|Y-y|<=1)（y = 1..k ごとと、テスト全体の平均）
@@ -93,6 +94,11 @@ S.dist_prob  = nan(J,k);                     % 予測確率の平均
 S.dist_mode  = nan(J,k);                     % 最頻値予測の分布
 S.time = R.time(:);
 S.rank = R.rank(:);
+if isfield(R, 'iter')
+    S.iter = R.iter(:);          % EB で使った EM の回数（ない手法は NaN）
+else
+    S.iter = nan(J, 1);          % iter を渡さないスクリプトでも動くように
+end
 
 for j = 1:J
     P  = reshape(R.pred{j}, [], k);          % (p*q)×k
@@ -158,9 +164,10 @@ end
 
 %% 表
 % (1) 主な表（論文の Table 3, 4 の形に、順序データ用の列を足したもの）
-hdr  = {'Method','Rank','Accuracy','Accuracy_pm1','Prob_pm1','CrossEntropy_test','CrossEntropy_train', ...
-        'ECE_mean','MAE','RMSE','Time_sec','nInf_test'};
-data = [S.rank S.accuracy S.accuracy1 S.prob_pm1 S.CE_test S.CE_train S.ECE_mean S.MAE S.RMSE S.time S.nInf];
+hdr  = {'Method','Rank','EM_iter','Accuracy','Accuracy_pm1','Prob_pm1', ...
+        'CrossEntropy_test','CrossEntropy_train','ECE_mean','MAE','RMSE','Time_sec','nInf_test'};
+data = [S.rank S.iter S.accuracy S.accuracy1 S.prob_pm1 S.CE_test S.CE_train ...
+        S.ECE_mean S.MAE S.RMSE S.time S.nInf];
 writeCSV(fullfile(outdir, 'table_main.csv'), hdr, names, data);
 writeTeX(fullfile(outdir, 'table_main.tex'), ...
     {'Accuracy','Cross-entropy','ECE','Time'}, names, ...
@@ -416,13 +423,16 @@ end
 %% 文字の要約と、指標の保存
 fid = fopen(fullfile(outdir, 'summary.txt'), 'w');
 fprintf(fid, '%s : %d test entries, %d train entries\n\n', tag, nt, numel(ytr));
-fprintf(fid, '%-10s %5s %9s %9s %9s %10s %10s %8s %7s %7s %9s\n', 'Method', 'Rank', 'Accuracy', ...
+fprintf(fid, '%-10s %5s %6s %9s %9s %9s %10s %10s %8s %7s %7s %9s\n', ...
+        'Method', 'Rank', 'EMiter', 'Accuracy', ...
         'Acc(+-1)', 'P(+-1)', 'CE_test', 'CE_train', 'ECE', 'MAE', 'RMSE', 'Time[s]');
 for j = 1:J
-    fprintf(fid, '%-10s %5g %9.4f %9.4f %9.4f %10.4f %10.4f %8.4f %7.4f %7.4f %9.2f\n', names{j}, S.rank(j), ...
-            S.accuracy(j), S.accuracy1(j), S.prob_pm1(j), S.CE_test(j), S.CE_train(j), S.ECE_mean(j), ...
-            S.MAE(j), S.RMSE(j), S.time(j));
+    fprintf(fid, '%-10s %5g %6g %9.4f %9.4f %9.4f %10.4f %10.4f %8.4f %7.4f %7.4f %9.2f\n', ...
+            names{j}, S.rank(j), S.iter(j), ...
+            S.accuracy(j), S.accuracy1(j), S.prob_pm1(j), S.CE_test(j), S.CE_train(j), ...
+            S.ECE_mean(j), S.MAE(j), S.RMSE(j), S.time(j));
 end
+fprintf(fid, '(Rank = 選ばれたランク, EMiter = EB で使った EM の回数。ない手法は NaN)\n');
 fprintf(fid, '\nECE by threshold P(Y<=c):\n');
 for j = 1:J
     fprintf(fid, '%-10s %s\n', names{j}, sprintf(' %.4f', S.ECE(j,:)));

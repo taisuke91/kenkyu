@@ -48,3 +48,6 @@ resources/project/
 
 # finish.m が終了時に作るワークスペース保存（数百MBあり GitHub の100MB上限を超える）
 workspace_autosave.mat
+
+# Netflix Prize raw data (too large for GitHub; regenerate via netflix_read_combined.m)
+netflix-prize-data/

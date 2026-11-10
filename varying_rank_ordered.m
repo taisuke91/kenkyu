@@ -58,6 +58,14 @@ CE_unobs_Max = zeros(length(rs),nmc);
 CE_unobs_EB1 = zeros(length(rs),nmc);
 CE_unobs_EB2 = zeros(length(rs),nmc);
 CE_unobs_TrueProb = zeros(length(rs),nmc);
+% 選ばれたランク（MMGN・TraceNorm・MaxNorm）と、検証で選んだ EM の回数 T*（EB1・EB2）
+% EM の回数は 0 になることがあるので、zeros ではなく nan で用意する
+% （export_sim_results は「0 = まだ回していない」とみなして捨てるため）
+rank_MMGN  = nan(length(rs),nmc);
+rank_Trace = nan(length(rs),nmc);
+rank_Max   = nan(length(rs),nmc);
+iter_EB1   = nan(length(rs),nmc);
+iter_EB2   = nan(length(rs),nmc);
 nbin = 10;   % ECE のビンの数（MovieLens と同じ）
 
 for ir=1:length(rs)
@@ -86,8 +94,9 @@ for ir=1:length(rs)
 
         % MMGN
         t0 = tic;
-        [pred_MMGN,Mhat_MMGN,rank_MMGN, theta_MMGN] = MMGN_ordered(Y,5,ind_omega,sigma,max_rank);
+        [pred_MMGN,Mhat_MMGN,rhat_MMGN, theta_MMGN] = MMGN_ordered(Y,5,ind_omega,sigma,max_rank);
         time_MMGN(ir,mc) = toc(t0);
+        rank_MMGN(ir,mc) = rhat_MMGN;   % 選ばれたランク
         shift = mean(theta_MMGN(2:5)) - mean(theta(2:5));
         MSE_MMGN(ir,mc) = norm(Mhat_MMGN-shift-M,'fro')^2/norm(M,'fro')^2;
         h = hellinger_bernoulli_ordered(Ptrue, pred_MMGN);
@@ -103,8 +112,9 @@ for ir=1:length(rs)
 
         % TraceNorm
         t0 = tic;
-        [pred_Trace,Mhat_Trace,rank_Trace, theta_Trace] = TraceNorm_ordered(Y,5,ind_omega,sigma,max_rank);
+        [pred_Trace,Mhat_Trace,rhat_Trace, theta_Trace] = TraceNorm_ordered(Y,5,ind_omega,sigma,max_rank);
         time_Trace(ir,mc) = toc(t0);
+        rank_Trace(ir,mc) = rhat_Trace;   % 選ばれたランク
         shift = mean(theta_Trace(2:5)) - mean(theta(2:5));
         MSE_Trace(ir,mc) = norm(Mhat_Trace-shift-M,'fro')^2/norm(M,'fro')^2;
         h = hellinger_bernoulli_ordered(Ptrue, pred_Trace);
@@ -120,8 +130,9 @@ for ir=1:length(rs)
 
         % MaxNorm
         t0 = tic;
-        [pred_Max,Mhat_Max,rank_Max, theta_Max] = MaxNorm_ordered(Y,5,ind_omega,sigma,max_rank);
+        [pred_Max,Mhat_Max,rhat_Max, theta_Max] = MaxNorm_ordered(Y,5,ind_omega,sigma,max_rank);
         time_Max(ir,mc) = toc(t0);
+        rank_Max(ir,mc) = rhat_Max;   % 選ばれたランク
         shift = mean(theta_Max(2:5)) - mean(theta(2:5));
         MSE_Max(ir,mc) = norm(Mhat_Max-shift-M,'fro')^2/norm(M,'fro')^2;
         h = hellinger_bernoulli_ordered(Ptrue, pred_Max);
@@ -139,6 +150,7 @@ for ir=1:length(rs)
         t0 = tic;
         [SIGMA1,pred_EB1,cnt1, theta_EB1, Mhat_EB1] = EB1_ordered_auto(Y,100,30,5);
         time_EB1(ir,mc) = toc(t0);
+        iter_EB1(ir,mc) = cnt1;   % 検証で選んだ EM の回数 T*（0 もありうる）
         shift = mean(theta_EB1(2:5)) - mean(theta(2:5));
         MSE_EB1(ir,mc) = norm(Mhat_EB1-shift-M,'fro')^2/norm(M,'fro')^2;
         h = hellinger_bernoulli_ordered(Ptrue, pred_EB1);
@@ -156,6 +168,7 @@ for ir=1:length(rs)
         t0 = tic;
         [mu2,SIGMA2,pred_EB2,cnt2, theta_EB2, Mhat_EB2] = EB2_ordered_auto(Y,100,30,5);
         time_EB2(ir,mc) = toc(t0);
+        iter_EB2(ir,mc) = cnt2;   % 検証で選んだ EM の回数 T*（0 もありうる）
         shift = mean(theta_EB2(2:5)) - mean(theta(2:5));
         MSE_EB2(ir,mc) = norm(Mhat_EB2-shift-M,'fro')^2/norm(M,'fro')^2;
         h = hellinger_bernoulli_ordered(Ptrue, pred_EB2);

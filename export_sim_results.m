@@ -12,10 +12,13 @@ function S = export_sim_results(xvals, xname, tag, varargin)
 % 結果の変数は、呼び出したスクリプトのワークスペースから名前で読む。
 %   <指標>_<手法>  例）hellinger_unobs_MMGN、KL_Trace、time_EB1（大きさは length(xvals)×nmc）
 %   指標：MSE, hellinger, hellinger_unobs, KL, KL_unobs, time
+%         rank（選ばれたランク）、iter（検証で選んだ EM の回数 T*）
 %   手法：MMGN, Trace, Max, EB1, EB2（ほかに LMF, EB, EB0 もあれば読む）
 %
 % 手法をコメントアウトして回さなかった場合、その変数は zeros のままなので、自動的に除外する。
 % 途中で止めた場合も、まだ計算していない所（0 のまま）は除いて平均する。
+% ただし rank と iter は 0 も正しい値になりうるので、スクリプトで nan で用意し、0 は除かない。
+% この 2 つは summary.txt に、条件ごとのすべての値と度数も書く。
 %
 % --INPUTS--
 % xvals : 変えた値（ps, rs, rhos, ss など）
@@ -59,11 +62,15 @@ end
 [~, iTab] = min(abs(xvals - opt.tableAt));
 
 metrics = {'hellinger_unobs', 'KL_unobs', 'MSE', 'time', 'hellinger', 'KL', ...
-           'CE_unobs', 'ECE_unobs', 'ECEtrue_unobs'};
+           'CE_unobs', 'ECE_unobs', 'ECEtrue_unobs', 'rank', 'iter'};
 mlabel  = {'Hellinger (unobserved)', 'KL (unobserved)', 'Relative MSE of M', 'Time [s]', ...
            'Hellinger (all entries)', 'KL (all entries)', ...
            'Cross-entropy (unobserved)', 'ECE (unobserved, vs labels)', ...
-           'ECE (unobserved, vs true prob.)'};
+           'ECE (unobserved, vs true prob.)', ...
+           'Selected rank', 'Selected number of EM iterations'};
+% 回数の指標：0 も正しい値になりうる（EM の回数 T* = 0）ので、「0 = 回していない」の扱いをしない
+cmetrics = {'rank', 'iter'};
+clabel   = {'選ばれたランク', '検証で選んだ EM の回数 T*'};
 switch lower(xname)
     case 'rho', xlab = '|\Omega|/pq';
     case 'r',   xlab = 'r';
@@ -85,7 +92,9 @@ for a = 1:numel(opt.methods)
             warning('%s の行の数が xvals の長さと違うので、読み飛ばします', vn);
             continue;
         end
-        V(V == 0) = NaN;                       % 回していない所（zeros のまま）は除く
+        if ~any(strcmp(metrics{b}, cmetrics))
+            V(V == 0) = NaN;                   % 回していない所（zeros のまま）は除く
+        end
         if all(isnan(V(:))), continue; end     % コメントアウトした手法
         found = true;
         Vf = V;  Vf(isinf(Vf)) = NaN;
@@ -193,6 +202,28 @@ for b = 1:numel(metrics)
             fprintf(fid, ' %10.4g(%d)', R.mean(ix), R.n(ix));
         end
         fprintf(fid, '\n');
+    end
+end
+% 回数の指標（選ばれたランク・EM の回数）は、条件ごとにすべての値も書く
+for b = 1:numel(cmetrics)
+    cm = cmetrics{b};
+    if ~any(cellfun(@(m) isfield(S.(m), cm), S.methods)), continue; end
+    fprintf(fid, '\n[%s] %s：中央値・範囲・度数（値:回数）と、すべての値（mc の順）\n', ...
+            cm, clabel{b});
+    for j = 1:J
+        if ~isfield(S.(S.methods{j}), cm), continue; end
+        V = S.(S.methods{j}).(cm).raw;                % 条件の数 × nmc
+        fprintf(fid, '%s\n', names{j});
+        for ix = 1:nx
+            v = V(ix, :);
+            w = v(~isnan(v));                          % 回した所だけ
+            if isempty(w), continue; end
+            fprintf(fid, '  %-9s 中央値 %g, 範囲 [%g, %g], 度数 %s\n', xhdr{ix}, ...
+                    median(w), min(w), max(w), countStr(w));
+            for a = 1:25:numel(v)                      % 25 個ずつ改行して、すべての値を書く
+                fprintf(fid, '  %-9s%s\n', '', sprintf(' %g', v(a:min(a+24, end))));
+            end
+        end
     end
 end
 fclose(fid);
@@ -343,4 +374,11 @@ for r = 1:size(data, 1)
 end
 fprintf(fid, '\\bottomrule\n\\end{tabular}\n\\end{table}\n');
 fclose(fid);
+end
+
+function s = countStr(w)
+% 値ごとの回数を「値:回数」の形で並べた文字列にする（例 '4:3  5:94  6:3'）
+u = unique(w(:))';                                     % 出てきた値（小さい順、横ベクトル）
+c = arrayfun(@(a) sum(w == a), u);                     % それぞれの回数
+s = strjoin(arrayfun(@(a, n) sprintf('%g:%d', a, n), u, c, 'UniformOutput', false), '  ');
 end

@@ -1,0 +1,17 @@
+% \usepackage{booktabs} が必要
+\begin{table}[t]
+\centering
+\caption{Performance of ordinal matrix completion algorithms on the Netflix (1500 movies x 1000 users) dataset. Computation time is given in seconds.}
+\label{tab:netflix1500moviesx1000users}
+\begin{tabular}{lrrrr}
+\toprule
+ & Accuracy & Cross-entropy & ECE & Time \\
+\midrule
+MaxNorm & 0.3891 & 1.3381 & 0.0223 & 64.33 \\
+TraceNorm & 0.4246 & 1.3202 & 0.0349 & 438.92 \\
+MMGN & 0.4349 & 1.2817 & 0.0133 & 31.62 \\
+EB1 & 0.4314 & 1.2792 & 0.0193 & 310.58 \\
+EB2 & 0.4433 & 1.2573 & 0.0140 & 491.83 \\
+\bottomrule
+\end{tabular}
+\end{table}
