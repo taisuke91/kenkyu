@@ -1,0 +1,70 @@
+// causal/ の処理の流れ（スクリプト → データ → 推定 → 評価 → 表示）
+// 作り方: リポジトリ直下で  dot -Tpng -Gdpi=220 docs_build/causal_code_note/pipeline.dot -o docs_build/causal_code_note/fig_pipeline.png
+digraph pipeline {
+  rankdir=TB;
+  newrank=true;
+  compound=true;
+  nodesep=0.25;
+  ranksep=0.42;
+  fontname="Hiragino Sans";
+  node [shape=box, style="rounded,filled", fillcolor="#ffffff", fontname="Menlo", fontsize=10.5, height=0.3, margin="0.10,0.04"];
+  edge [color="#555555", arrowsize=0.6, penwidth=0.9, fontname="Hiragino Sans", fontsize=9];
+
+  subgraph cluster_script {
+    label="① スクリプト（ルートに置く。cd せずに実行）"; fontsize=12; style="rounded,filled"; fillcolor="#fdeaea"; color="#d98c8c";
+    s_syn  [label="人工データ\lcausal_demo\lcausal_varying_conf / _rank\lcausal_varying_p / _covariate\l"];
+    s_semi [label="半人工データ\lcausal_semisynthetic_movielens\lcausal_semisynthetic_jester\l"];
+    s_real [label="実データ\lcausal_realdata\l"];
+  }
+
+  subgraph cluster_data {
+    label="② データを作る（Monte Carlo の 1 回ごと）"; fontsize=12; style="rounded,filled"; fillcolor="#eaf6ea"; color="#8cbf8c";
+    gen_causal_panel; semisyn_assign;
+    panel_from_long [label="panel_from_long\n（panel.csv があるとき）"];
+    movielens_activity_panel [label="movielens_activity_panel\n（panel.csv が無いとき）"];
+    placebo_assign;
+    assign_staggered [fillcolor="#f4fbf4"];
+  }
+
+  D [shape=note, fillcolor="#fffbe6", fontname="Hiragino Sans",
+     label="Yobs, W, X（手法に渡す）＋ 真値の構造体 D（treated, ATT, Y0, P0, M0 …）"];
+
+  subgraph cluster_core {
+    label="③ 推定・評価・記録（Monte Carlo の 1 回ごと）"; fontsize=12; style="rounded,filled"; fillcolor="#e6eefb"; color="#7f9fd6";
+    causal_methods [penwidth=2.2, label="causal_methods（全手法で Y(0) を補完し ATT を出す）", fontname="Hiragino Sans"];
+    causal_metrics [label="causal_metrics（真値と比べて指標を計算）", fontname="Hiragino Sans"];
+    causal_store   [label="causal_store（R に書き込む）", fontname="Hiragino Sans"];
+  }
+
+  subgraph cluster_out {
+    label="④ 表示・保存（全部の繰り返しが終わったあと）"; fontsize=12; style="rounded,filled"; fillcolor="#f0f0f0"; color="#aaaaaa";
+    causal_summary [label="causal_summary（表）", fontname="Hiragino Sans"];
+    causal_plot [label="causal_plot（図、手で呼ぶ）", fontname="Hiragino Sans", style="rounded,dashed,filled"];
+    export_causal_results [label="export_causal_results\n（図と表のファイル）", fontname="Hiragino Sans"];
+    mat [label="outputs/<名前>_<日時>/\nresults_*.mat, fig_*, table_*", shape=cylinder, fontname="Hiragino Sans"];
+  }
+
+  // ① → ②
+  s_syn  -> gen_causal_panel;
+  s_semi -> semisyn_assign;
+  s_real -> panel_from_long;
+  s_real -> movielens_activity_panel;
+  s_real -> placebo_assign;
+  gen_causal_panel -> assign_staggered;
+  semisyn_assign -> assign_staggered;
+  placebo_assign -> assign_staggered [style=dashed, label=" 処置の無い\l データのとき\l"];
+
+  // ② → D → ③
+  assign_staggered -> D [ltail=cluster_data, minlen=1];
+  D -> causal_methods;
+  causal_methods -> causal_metrics [label="  res.(手法)：pred, Mhat, ATT, ci, draws, time, rank\l"];
+  D -> causal_metrics [style=dashed, label=" 真値"];
+  causal_metrics -> causal_store [label="  met.(手法)：ATT_err, KL_unobs, ECE_unobs, cover …\l"];
+
+  // ③ → ④
+  causal_store -> causal_plot [ltail=cluster_core, lhead=cluster_out, label="  R.(手法).(指標)(ip, mc)\l"];
+
+  { rank=same; s_syn; s_semi; s_real; }
+  export_causal_results -> mat;
+  { rank=same; causal_summary; causal_plot; export_causal_results; mat; }
+}

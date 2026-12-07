@@ -57,6 +57,20 @@ CE_unobs_Max = zeros(length(ss),nmc);
 CE_unobs_EB1 = zeros(length(ss),nmc);
 CE_unobs_EB2 = zeros(length(ss),nmc);
 CE_unobs_TrueProb = zeros(length(ss),nmc);
+% LIK：正解のカテゴリの予測確率の平均（未観測セル。大きいほど良い）
+LIK_unobs_MMGN = zeros(length(ss),nmc);
+LIK_unobs_Trace = zeros(length(ss),nmc);
+LIK_unobs_Max = zeros(length(ss),nmc);
+LIK_unobs_EB1 = zeros(length(ss),nmc);
+LIK_unobs_EB2 = zeros(length(ss),nmc);
+LIK_unobs_TrueProb = zeros(length(ss),nmc);
+% Accuracy：予測確率が最大のカテゴリが正解と一致した割合（未観測セル。大きいほど良い）
+accuracy_unobs_Max = zeros(length(ss),nmc);
+accuracy_unobs_Trace = zeros(length(ss),nmc);
+accuracy_unobs_MMGN = zeros(length(ss),nmc);
+accuracy_unobs_EB1 = zeros(length(ss),nmc);
+accuracy_unobs_EB2 = zeros(length(ss),nmc);
+accuracy_unobs_TrueProb = zeros(length(ss),nmc);
 % 選ばれたランク（MMGN・TraceNorm・MaxNorm）と、検証で選んだ EM の回数 T*（EB1・EB2）
 % EM の回数は 0 になることがあるので、zeros ではなく nan で用意する
 % （export_sim_results は「0 = まだ回していない」とみなして捨てるため）
@@ -90,6 +104,8 @@ for is=1:length(ss)
         C = calib_ordered(Ptrue, Y0, ~obs, nbin);
         ECE_unobs_TrueProb(is,mc) = C.ECE_mean;   % ラベルのばらつきだけで生じる ECE の下限
         CE_unobs_TrueProb(is,mc) = C.CE;          % 交差エントロピーの下限
+        LIK_unobs_TrueProb(is,mc) = C.LIK;         % 真の確率で予測したときの LIK（参考。LIK の上限ではない）
+        accuracy_unobs_TrueProb(is,mc) = C.acc;    % 真の確率の最頻値で予測したときの Accuracy（ベイズ最適なので、期待値では上限）
 
         % MMGN
         t0 = tic;
@@ -108,6 +124,8 @@ for is=1:length(ss)
         ECE_unobs_MMGN(is,mc) = C.ECE_mean;
         ECEtrue_unobs_MMGN(is,mc) = C.ECEtrue_mean;
         CE_unobs_MMGN(is,mc) = C.CE;
+        LIK_unobs_MMGN(is,mc) = C.LIK;
+        accuracy_unobs_MMGN(is,mc) = C.acc;
 
         % TraceNorm
         t0 = tic;
@@ -126,6 +144,8 @@ for is=1:length(ss)
         ECE_unobs_Trace(is,mc) = C.ECE_mean;
         ECEtrue_unobs_Trace(is,mc) = C.ECEtrue_mean;
         CE_unobs_Trace(is,mc) = C.CE;
+        LIK_unobs_Trace(is,mc) = C.LIK;
+        accuracy_unobs_Trace(is,mc) = C.acc;
 
         % MaxNorm
         t0 = tic;
@@ -144,6 +164,8 @@ for is=1:length(ss)
         ECE_unobs_Max(is,mc) = C.ECE_mean;
         ECEtrue_unobs_Max(is,mc) = C.ECEtrue_mean;
         CE_unobs_Max(is,mc) = C.CE;
+        LIK_unobs_Max(is,mc) = C.LIK;
+        accuracy_unobs_Max(is,mc) = C.acc;
 
         % EB1
         t0 = tic;
@@ -162,6 +184,8 @@ for is=1:length(ss)
         ECE_unobs_EB1(is,mc) = C.ECE_mean;
         ECEtrue_unobs_EB1(is,mc) = C.ECEtrue_mean;
         CE_unobs_EB1(is,mc) = C.CE;
+        LIK_unobs_EB1(is,mc) = C.LIK;
+        accuracy_unobs_EB1(is,mc) = C.acc;
 
         % EB2
         t0 = tic;
@@ -180,6 +204,8 @@ for is=1:length(ss)
         ECE_unobs_EB2(is,mc) = C.ECE_mean;
         ECEtrue_unobs_EB2(is,mc) = C.ECEtrue_mean;
         CE_unobs_EB2(is,mc) = C.CE;
+        LIK_unobs_EB2(is,mc) = C.LIK;
+        accuracy_unobs_EB2(is,mc) = C.acc;
     end
 end
 

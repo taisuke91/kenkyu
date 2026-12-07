@@ -10,6 +10,8 @@ function C = calib_ordered(pred, Y0, test, nbin, Ptrue)
 %
 % C.ECE, C.ECE_mean : 閾値ごとの ECE（1×(k-1)）と、その平均
 % C.CE : 交差エントロピー
+% C.LIK : 正解のカテゴリの予測確率の平均 mean(P(Y = y))
+% C.acc : Accuracy（予測確率が最大のカテゴリが正解と一致した割合）
 % C.ECEtrue, C.ECEtrue_mean : 真の累積確率で測った ECE（Ptrue を渡したときだけ）
 % C.cnt, C.sF, C.sA : ビンごとの件数、予測の和、実際の数（(k-1)×nbin）
 k = size(pred, 3);
@@ -31,7 +33,11 @@ for c = 1:k-1
     C.ECE(c) = sum(abs(C.sF(c,:) - C.sA(c,:))) / n;
 end
 C.ECE_mean = mean(C.ECE);
-C.CE = mean(-log(P(sub2ind(size(P), (1:n)', y))));
+py = P(sub2ind(size(P), (1:n)', y)); % 正解のカテゴリの予測確率（n次元）
+C.CE = mean(-log(py));
+C.LIK = mean(py); % 正解のカテゴリの予測確率の平均（大きいほど良い）
+[~, yhat] = max(P, [], 2); % 予測確率が最大のカテゴリ（最頻値の予測。同じ値なら小さい番号）
+C.acc = mean(yhat == y); % Accuracy（export_results_ordered.m の Accuracy と同じ定義）
 if nargin >= 5 && ~isempty(Ptrue)
     T = reshape(Ptrue, [], k);
     T = cumsum(T(test(:), :), 2); % 真の累積確率

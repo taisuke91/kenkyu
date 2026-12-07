@@ -1,0 +1,17 @@
+% \usepackage{booktabs} が必要
+\begin{table}[t]
+\centering
+\caption{Predicted probability that the rating is within one of the true rating $y$, $P(|Y-y|\le 1)$, averaged over the test entries with each true rating and over all test entries (Mean), on the MovieLens100K dataset.}
+\label{tab:pm1_movielens100k}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & $y=1$ & $y=2$ & $y=3$ & $y=4$ & $y=5$ & Mean \\
+\midrule
+MaxNorm & 0.2619 & 0.5587 & 0.7783 & 0.8434 & 0.6388 & 0.7156 \\
+TraceNorm & 0.3109 & 0.5888 & 0.7644 & 0.8532 & 0.6875 & 0.7319 \\
+MMGN & 0.3711 & 0.6089 & 0.7838 & 0.8667 & 0.7251 & 0.7556 \\
+EB1 & 0.3170 & 0.5787 & 0.7969 & 0.8741 & 0.6948 & 0.7486 \\
+EB2 & 0.3696 & 0.6088 & 0.7892 & 0.8769 & 0.7309 & 0.7617 \\
+\bottomrule
+\end{tabular}
+\end{table}

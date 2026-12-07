@@ -1,0 +1,130 @@
+causal_realdata_placebo : k_placebo = 5
+真の ATT の平均 : 0.0000
+
+[bias] 平均（件数）
+Naive            0.02235(1)
+DiD              0.04344(1)
+DiDprobit        0.04201(1)
+MCNNM            0.04199(1)
+MMGN             0.03659(1)
+TraceNorm         0.0276(1)
+MaxNorm           -0.118(1)
+MMGN_FE          0.03874(1)
+TraceNorm_FE     0.03864(1)
+MaxNorm_FE       0.06593(1)
+EB1             -0.04182(1)
+EB2              0.02764(1)
+
+[RMSE] 平均（件数）
+Naive            0.02235(1)
+DiD              0.04344(1)
+DiDprobit        0.04201(1)
+MCNNM            0.04199(1)
+MMGN             0.03659(1)
+TraceNorm         0.0276(1)
+MaxNorm            0.118(1)
+MMGN_FE          0.03874(1)
+TraceNorm_FE     0.03864(1)
+MaxNorm_FE       0.06593(1)
+EB1              0.04182(1)
+EB2              0.02764(1)
+
+[ATT] 平均（件数）
+Naive            0.02235(1)
+DiD              0.04344(1)
+DiDprobit        0.04201(1)
+MCNNM            0.04199(1)
+MMGN             0.03659(1)
+TraceNorm         0.0276(1)
+MaxNorm           -0.118(1)
+MMGN_FE          0.03874(1)
+TraceNorm_FE     0.03864(1)
+MaxNorm_FE       0.06593(1)
+EB1             -0.04182(1)
+EB2              0.02764(1)
+
+[logloss_unobs] 平均（件数）
+Naive             0.4695(1)
+DiD                1.077(1)
+DiDprobit         0.7247(1)
+MCNNM             0.9334(1)
+MMGN              0.6154(1)
+TraceNorm          0.493(1)
+MaxNorm           0.5236(1)
+MMGN_FE           0.5254(1)
+TraceNorm_FE      0.5262(1)
+MaxNorm_FE        0.5651(1)
+EB1               0.6179(1)
+EB2                0.465(1)
+
+[accuracy_unobs] 平均（件数）
+Naive             0.8224(1)
+DiD               0.8052(1)
+DiDprobit         0.8121(1)
+MCNNM             0.8121(1)
+MMGN              0.8034(1)
+TraceNorm         0.8034(1)
+MaxNorm           0.7672(1)
+MMGN_FE           0.8086(1)
+TraceNorm_FE      0.8086(1)
+MaxNorm_FE        0.8086(1)
+EB1               0.7724(1)
+EB2                0.819(1)
+
+[ECE_unobs] 平均（件数）
+Naive            0.02235(1)
+DiD              0.08594(1)
+DiDprobit         0.0904(1)
+MCNNM            0.09754(1)
+MMGN             0.08731(1)
+TraceNorm        0.06982(1)
+MaxNorm           0.1251(1)
+MMGN_FE          0.08421(1)
+TraceNorm_FE     0.07845(1)
+MaxNorm_FE         0.115(1)
+EB1               0.1599(1)
+EB2              0.04528(1)
+
+[cover] 平均（件数）
+EB1                    1(1)
+EB2                    1(1)
+
+[len] 平均（件数）
+EB1              0.08621(1)
+EB2               0.0681(1)
+
+[time] 平均（件数）
+Naive          0.0001435(1)
+DiD             0.003354(1)
+DiDprobit        0.03173(1)
+MCNNM            0.05234(1)
+MMGN               1.058(1)
+TraceNorm         0.9607(1)
+MaxNorm            113.6(1)
+MMGN_FE            3.486(1)
+TraceNorm_FE       7.835(1)
+MaxNorm_FE         60.73(1)
+EB1                2.238(1)
+EB2                2.159(1)
+
+[rank] 平均（件数）
+MMGN                   1(1)
+TraceNorm              1(1)
+MaxNorm                3(1)
+MMGN_FE                0(1)
+TraceNorm_FE           0(1)
+MaxNorm_FE            10(1)
+
+[rank] 選ばれたランク：中央値・範囲・度数（値:回数）
+MMGN
+  k_placebo=5 中央値 1, 範囲 [1, 1], 度数 1:1
+TraceNorm
+  k_placebo=5 中央値 1, 範囲 [1, 1], 度数 1:1
+MaxNorm
+  k_placebo=5 中央値 3, 範囲 [3, 3], 度数 3:1
+MMGN_FE
+  k_placebo=5 中央値 0, 範囲 [0, 0], 度数 0:1
+TraceNorm_FE
+  k_placebo=5 中央値 0, 範囲 [0, 0], 度数 0:1
+MaxNorm_FE
+  k_placebo=5 中央値 10, 範囲 [10, 10], 度数 10:1

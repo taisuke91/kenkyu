@@ -1,0 +1,13 @@
+Method,k_placebo=5
+Naive,NaN
+DiD,NaN
+DiDprobit,NaN
+MCNNM,NaN
+MMGN,NaN
+TraceNorm,NaN
+MaxNorm,NaN
+MMGN_FE,NaN
+TraceNorm_FE,NaN
+MaxNorm_FE,NaN
+EB1,0.0862069
+EB2,0.0681034

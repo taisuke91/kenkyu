@@ -1,4 +1,4 @@
-function [SIGMA,pred_EB, cnt, theta, M_pred] = EB1_ordered(Y,nmc,max_iter,k,EPS_SIGMA,EPS_theta)
+function [SIGMA,pred_EB, cnt, theta, M_pred] = EB1_ordered(Y,nmc,max_iter,k,EPS_SIGMA,EPS_theta,j_fix)
 %
 % Input:
 %   Y:          Y: ordered (1-k) data matrix
@@ -6,6 +6,8 @@ function [SIGMA,pred_EB, cnt, theta, M_pred] = EB1_ordered(Y,nmc,max_iter,k,EPS_
 %   nmc:        Monte Carlo sample size
 %   max_iter:   maximum number of EM iterations
 %   EPS_SIGMA:  tolerance for SIGMA
+%   j_fix:      スケールを固定する閾値の番号（省略可）。省略すると 0 から一番遠い閾値を選ぶ。
+%               EB1_ordered_auto は、検証で使った番号をそのまま渡す
 %
 % Output:
 %   SIGMA:      estimate of SIGMA (q times q)
@@ -41,16 +43,31 @@ function [SIGMA,pred_EB, cnt, theta, M_pred] = EB1_ordered(Y,nmc,max_iter,k,EPS_
             theta(c) = theta(c-1) + delta;
         end
     end
+    theta = sqrt(2)*theta;
+
+    % スケールを固定する閾値：0 から一番遠い閾値を選ぶ（並んでいるので θ_1 か θ_{k-1} のどちらか）
+    % （EB1 は μ = 0 なので、θ を c 倍しても 0 の閾値は 0 のまま。0 の閾値を固定してもスケールは決まらない）
+    if nargin < 7 || isempty(j_fix)
+        [~, j_fix] = max(abs(theta(2:k)));
+        j_fix = j_fix + 1;               % theta の番号に直す（theta(1) = -Inf の分）
+    end
+    if abs(theta(j_fix)) < 1e-6
+        warning('EB1_ordered: 固定する閾値 theta(%d) が 0 なので、スケールを固定できません', j_fix);
+    end
 
     Z = zeros(p,q);
     M = zeros(p,q);%mvnrnd(zeros(1,q),SIGMA_prev,p);
+    % θ の更新には約20本のサンプルだけ使う（nmc=100 なら5本に1本）。
+    % θ は数個のパラメータを nobs×20 項から推定するので MC 誤差は小さく、newton の計算とメモリが 1/5 になる
+    thin = max(1, floor(nmc/20));
+    n_theta = floor(nmc/thin);
     for cnt=1:max_iter %20回
         SIGMA_prev = SIGMA;
         theta_prev = theta;
         covM = (SIGMA_prev+eye(q))\SIGMA_prev;%A\bは Ax=b の解xを求める
         covM = (covM+covM')/2; %Mの分散(分布上の
 
-        Mset = zeros(nobs,nmc);
+        Mset = zeros(nobs,n_theta);
         SIGMA = zeros(q,q);
 
         for mc=1:burnin+nmc %N回
@@ -62,11 +79,15 @@ function [SIGMA,pred_EB, cnt, theta, M_pred] = EB1_ordered(Y,nmc,max_iter,k,EPS_
             if mc > burnin
                 SIGMA = SIGMA+M'*M/p/nmc; %各iterでN回足される
 
-                Mset(:, mc - burnin) = M(omega); % nobs×1 を mc 列目に入れる
+                isamp = mc - burnin;
+                if mod(isamp, thin) == 0   % θ 用には thin 本に1本だけ保存する
+                    Mset(:, isamp/thin) = M(omega); % nobs×1 を isamp/thin 列目に入れる
+                end
             end
         end
 
-        theta = newton_theta(y_omega, Mset, theta, k, @normcdf, @normpdf, 1,5); %Mset: nobs*nmc
+        % Newton 1ステップ（前回の θ から始めるので1回でほぼ最適解に届く。Armijo 条件で Q は下がらない）
+        theta = newton_theta(y_omega, Mset, theta, k, @normcdf, @normpdf, 1, 1, j_fix); %Mset: nobs*n_theta（theta(j_fix) は動かさない）
 
         rel_SIGMA = norm(SIGMA-SIGMA_prev,'fro')/norm(SIGMA_prev,'fro'); %フロベニウスノルム
         rel_theta = norm(theta(2:k) - theta_prev(2:k))/norm(theta_prev(2:k));

@@ -26,14 +26,16 @@ function [mu,SIGMA,pred_EB,cnt] = EB2(Y,nmc,max_iter,EPS_mu,EPS_SIGMA)
     pred_EB = zeros(p,q);
     mu = zeros(q,1);
     SIGMA = eye(q);
+
+    Z = zeros(p,q);
+    M = ones(p,1)*mu';%mvnrnd(zeros(1,q),SIGMA_prev,p);
+
     for cnt=1:max_iter
         mu_prev = mean(mu,2);
         SIGMA_prev = mean(SIGMA,3);
         tmp = SIGMA_prev\mu_prev;
         covM = (SIGMA_prev+eye(q))\SIGMA_prev;
         covM = (covM+covM')/2;
-        Z = 2*Y-1;
-        M = zeros(p,q); %mvnrnd(zeros(1,q),SIGMA_prev,p);
         pred_EB = zeros(p,q);
         mom1 = zeros(q,1);
         mom2 = zeros(q,q);

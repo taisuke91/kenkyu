@@ -1,0 +1,144 @@
+// eb_causal_panel の .m ファイルの呼び出し関係（A -> B は「A が B を呼ぶ」）
+// 作り方: リポジトリ直下で  dot -Tpng -Gdpi=200 docs_build/causal_panel_note/deps.dot -o docs_build/causal_panel_note/fig_file_deps.png
+// getopt.m は 10 ファイルから呼ばれるので、線が混み合わないよう省略している
+digraph deps {
+  rankdir=TB;
+  newrank=true;
+  compound=true;
+  nodesep=0.18;
+  ranksep=0.45;
+  fontname="Hiragino Sans";
+  node [shape=box, style="rounded,filled", fontname="Menlo", fontsize=11, height=0.3, margin="0.08,0.03"];
+  edge [color="#555555", arrowsize=0.6, penwidth=0.9];
+
+  subgraph cluster_script {
+    label="① スクリプト（ここから実行する）"; fontsize=13; style="rounded,filled"; fillcolor="#fdeaea"; color="#d98c8c";
+    node [fillcolor="#ffffff"];
+    script_synthetic; script_semisynthetic; script_realdata;
+  }
+
+  subgraph cluster_exp {
+    label="② 実験の管理・結果の表示"; fontsize=13; style="rounded,filled"; fillcolor="#fff4e0"; color="#d9b26f";
+    node [fillcolor="#ffffff"];
+    run_simulation; evaluate_panels; print_results; plot_results;
+  }
+
+  subgraph cluster_data {
+    label="③ パネル D を作る・読む・書く"; fontsize=13; style="rounded,filled"; fillcolor="#eaf6ea"; color="#8cbf8c";
+    node [fillcolor="#ffffff"];
+    gen_panel; make_semisynthetic; load_movielens; pseudo_ratings; load_panel_csv; write_panel_csv;
+  }
+
+  subgraph cluster_att {
+    label="④ ATT 推定の窓口"; fontsize=13; style="rounded,filled"; fillcolor="#e6eefb"; color="#7f9fd6";
+    node [fillcolor="#ffffff"];
+    estimate_att [penwidth=2.2];
+    select_by_validation; cat_probs_mmgn;
+  }
+
+  subgraph cluster_method {
+    label="⑤ 補完の手法（Y(0) を推定する本体）"; fontsize=13; style="rounded,filled"; fillcolor="#efe8f8"; color="#a58cd0";
+    node [fillcolor="#ffffff"];
+    EB_ordinal [penwidth=2.2];
+    TraceNorm_ordinal; MaxNorm_ordinal; MMGN_ordinal; TWFE_ordinal; MC_linear;
+    EB_ext [label="EB_scalar / EB_diag\n(外部: Matsuda の\nEB_matrix_completion)", fontname="Hiragino Sans", style="rounded,dashed", fillcolor="#ffffff"];
+  }
+
+  subgraph cluster_parts {
+    label="⑥ 順序プロビットの部品"; fontsize=13; style="rounded,filled"; fillcolor="#e8f6f6"; color="#7fbfbf";
+    node [fillcolor="#ffffff"];
+    ordinal_nll; cat_probs; update_theta; init_theta; rtruncnorm; twoway_ls;
+  }
+
+  subgraph cluster_base {
+    label="⑦ 基礎（正規分布・分位点）"; fontsize=13; style="rounded,filled"; fillcolor="#f0f0f0"; color="#aaaaaa";
+    node [fillcolor="#ffffff"];
+    interval_prob; std_normcdf; std_normpdf; std_norminv; qtl;
+  }
+
+  // ① スクリプト
+  script_synthetic -> run_simulation;
+  script_synthetic -> print_results;
+  script_synthetic -> plot_results;
+  script_semisynthetic -> load_movielens;
+  script_semisynthetic -> pseudo_ratings;
+  script_semisynthetic -> make_semisynthetic [style=dashed, label=" ハンドル", fontname="Hiragino Sans", fontsize=9];
+  script_semisynthetic -> evaluate_panels;
+  script_semisynthetic -> print_results;
+  script_semisynthetic -> EB_ordinal [color="#c0392b"];
+  script_semisynthetic -> MMGN_ordinal [color="#c0392b"];
+  script_semisynthetic -> select_by_validation [color="#c0392b"];
+  script_semisynthetic -> cat_probs_mmgn [color="#c0392b"];
+  script_realdata -> gen_panel;
+  script_realdata -> write_panel_csv;
+  script_realdata -> load_panel_csv;
+  script_realdata -> estimate_att;
+
+  // ② 実験の管理
+  run_simulation -> gen_panel [style=dashed, label=" ハンドル", fontname="Hiragino Sans", fontsize=9];
+  run_simulation -> evaluate_panels;
+  evaluate_panels -> estimate_att [penwidth=2.0];
+
+  // ③ データ
+  gen_panel -> cat_probs;
+  make_semisynthetic -> cat_probs;
+
+  // ④ 窓口
+  estimate_att -> EB_ordinal;
+  estimate_att -> TraceNorm_ordinal;
+  estimate_att -> MaxNorm_ordinal;
+  estimate_att -> MMGN_ordinal;
+  estimate_att -> TWFE_ordinal;
+  estimate_att -> MC_linear;
+  estimate_att -> EB_ext [style=dashed];
+  estimate_att -> select_by_validation;
+  estimate_att -> ordinal_nll;
+  estimate_att -> init_theta;
+  estimate_att -> twoway_ls;
+  estimate_att -> qtl;
+  cat_probs_mmgn -> MMGN_ordinal;
+
+  // ⑤ 手法
+  EB_ordinal -> rtruncnorm;
+  EB_ordinal -> update_theta;
+  EB_ordinal -> init_theta;
+  EB_ordinal -> cat_probs;
+  TraceNorm_ordinal -> ordinal_nll;
+  TraceNorm_ordinal -> update_theta;
+  TraceNorm_ordinal -> init_theta;
+  TraceNorm_ordinal -> cat_probs;
+  MaxNorm_ordinal -> ordinal_nll;
+  MaxNorm_ordinal -> update_theta;
+  MaxNorm_ordinal -> init_theta;
+  MaxNorm_ordinal -> cat_probs;
+  MMGN_ordinal -> ordinal_nll;
+  MMGN_ordinal -> update_theta;
+  MMGN_ordinal -> init_theta;
+  MMGN_ordinal -> cat_probs;
+  MMGN_ordinal -> interval_prob;
+  MMGN_ordinal -> std_normpdf;
+  TWFE_ordinal -> ordinal_nll;
+  TWFE_ordinal -> update_theta;
+  TWFE_ordinal -> init_theta;
+  TWFE_ordinal -> cat_probs;
+  TWFE_ordinal -> twoway_ls;
+  MC_linear -> twoway_ls;
+
+  // ⑥ 部品
+  ordinal_nll -> interval_prob;
+  ordinal_nll -> std_normpdf;
+  cat_probs -> interval_prob;
+  update_theta -> interval_prob;
+  update_theta -> std_normpdf;
+  init_theta -> std_norminv;
+  rtruncnorm -> std_normcdf;
+  rtruncnorm -> std_norminv;
+
+  // ⑦ 基礎
+  interval_prob -> std_normcdf;
+
+  // 段の順番をそろえる（見た目だけ）
+  { rank=same; script_synthetic; script_semisynthetic; script_realdata; }
+  { rank=same; run_simulation; evaluate_panels; print_results; plot_results; }
+  { rank=same; estimate_att; select_by_validation; cat_probs_mmgn; }
+}

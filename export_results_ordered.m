@@ -23,7 +23,8 @@ function S = export_results_ordered(R, outdir)
 %
 % 保存するもの（outdir の中）
 %   表（.csv、主な表は .tex も）
-%     table_main              : Accuracy, Accuracy(±1), P(|Y-y|<=1), Cross-entropy（テスト・学習）, ECE, MAE, RMSE, Time, Rank, EM_iter
+%     table_main              : Accuracy, Accuracy(±1), P(|Y-y|<=1), Cross-entropy（テスト・学習）,
+%                               LIK（正解の予測確率の平均。テスト・学習）, ECE, MAE, RMSE, Time, Rank, EM_iter
 %     table_ECE_by_threshold  : 閾値 k ごとの ECE（P(Y<=k) について）
 %     table_CE_by_true_rating : 真の評価ごとの Cross-entropy
 %     table_prob_pm1_by_true_rating : 実際の値 y との差が 1 以下になる予測確率 P(|Y-y|<=1)（y = 1..k ごとと、テスト全体の平均）
@@ -35,7 +36,7 @@ function S = export_results_ordered(R, outdir)
 %   図（.png、.pdf、.fig）
 %     fig_reliability_by_threshold : 閾値ごとの信頼性図（2×2）
 %     fig_reliability_pooled       : 全閾値をまとめた信頼性図（論文の Fig. 6, 7 にあたる）
-%     fig_metrics_bar              : Accuracy, Cross-entropy, ECE, Time の棒グラフ
+%     fig_metrics_bar              : Accuracy, LIK, Cross-entropy, ECE, Time の棒グラフ（2×3）
 %     fig_ECE_by_threshold         : 閾値ごとの ECE
 %     fig_CE_by_true_rating        : 真の評価ごとの Cross-entropy
 %     fig_prob_pm1_by_true_rating  : P(|Y-y|<=1) の実際の値 y ごとの値と平均（グループ化した棒）
@@ -78,6 +79,7 @@ S = struct();
 S.names = names;
 S.accuracy   = nan(J,1);  S.accuracy1 = nan(J,1);
 S.CE_test    = nan(J,1);  S.CE_train  = nan(J,1);
+S.LIK_test   = nan(J,1);  S.LIK_train = nan(J,1);   % 正解のカテゴリの予測確率の平均
 S.ECE        = nan(J,k-1); S.ECE_mean = nan(J,1);
 S.MAE        = nan(J,1);  S.RMSE      = nan(J,1);
 S.nInf       = nan(J,1);                     % 予測確率が 0 で CE が Inf になった件数
@@ -105,11 +107,19 @@ for j = 1:J
     Pt = P(test, :);
     Ptr = P(train, :);
 
+    % 正解のカテゴリの予測確率 P(Y = y)（CE と LIK の両方に使う）
+    pt   = Pt(sub2ind(size(Pt), (1:nt)', yt));
+    ptr  = Ptr(sub2ind(size(Ptr), (1:numel(ytr))', ytr));
+
     % Cross-entropy（正解のカテゴリの -log 確率の平均）
-    ce   = -log(Pt(sub2ind(size(Pt), (1:nt)', yt)));
-    cetr = -log(Ptr(sub2ind(size(Ptr), (1:numel(ytr))', ytr)));
+    ce   = -log(pt);
+    cetr = -log(ptr);
     S.CE_test(j)  = mean(ce);
     S.CE_train(j) = mean(cetr);
+
+    % LIK（正解のカテゴリの予測確率の平均。大きいほど良い）
+    S.LIK_test(j)  = mean(pt);
+    S.LIK_train(j) = mean(ptr);
     S.nInf(j)     = sum(isinf(ce));
     S.CE_by_true(j,:) = accumarray(yt, ce, [k 1], @mean, NaN)';
 
@@ -165,13 +175,14 @@ end
 %% 表
 % (1) 主な表（論文の Table 3, 4 の形に、順序データ用の列を足したもの）
 hdr  = {'Method','Rank','EM_iter','Accuracy','Accuracy_pm1','Prob_pm1', ...
-        'CrossEntropy_test','CrossEntropy_train','ECE_mean','MAE','RMSE','Time_sec','nInf_test'};
+        'CrossEntropy_test','CrossEntropy_train','LIK_test','LIK_train', ...
+        'ECE_mean','MAE','RMSE','Time_sec','nInf_test'};
 data = [S.rank S.iter S.accuracy S.accuracy1 S.prob_pm1 S.CE_test S.CE_train ...
-        S.ECE_mean S.MAE S.RMSE S.time S.nInf];
+        S.LIK_test S.LIK_train S.ECE_mean S.MAE S.RMSE S.time S.nInf];
 writeCSV(fullfile(outdir, 'table_main.csv'), hdr, names, data);
 writeTeX(fullfile(outdir, 'table_main.tex'), ...
-    {'Accuracy','Cross-entropy','ECE','Time'}, names, ...
-    [S.accuracy S.CE_test S.ECE_mean S.time], {'%.4f','%.4f','%.4f','%.2f'}, ...
+    {'Accuracy','Cross-entropy','LIK','ECE','Time'}, names, ...
+    [S.accuracy S.CE_test S.LIK_test S.ECE_mean S.time], {'%.4f','%.4f','%.4f','%.4f','%.2f'}, ...
     sprintf('Performance of ordinal matrix completion algorithms on the %s dataset. Computation time is given in seconds.', tag), ...
     ['tab:' lower(regexprep(tag, '\W', ''))]);
 
@@ -281,14 +292,16 @@ title(sprintf('Reliability diagram (%s, all thresholds)', tag));
 legend([{'Perfect'}, names], 'Location', 'northwest', 'Box', 'off');
 saveFig(fh, fullfile(outdir, 'fig_reliability_pooled'));
 
-% (3) 指標の棒グラフ（指標ごとに別のパネル）
-fh = newFig([1000 700]);
-panels = {S.accuracy, 'Accuracy (higher is better)', '%.3f';
-          S.CE_test,  'Cross-entropy (lower is better)', '%.3f';
-          S.ECE_mean, 'ECE (lower is better)', '%.3f';
-          S.time,     'Time [s]', '%.0f'};
-for a = 1:4
-    subplot(2, 2, a); hold on;
+% (3) 指標の棒グラフ（指標ごとに別のパネル。2×3 に 5 枚）
+% 4 列目：確率（0〜1）の指標なら true（縦軸を 0 から始め、上限を 1 までにする）
+fh = newFig([1400 700]);
+panels = {S.accuracy, 'Accuracy (higher is better)',     '%.3f', true;
+          S.LIK_test, 'LIK (higher is better)',          '%.3f', true;
+          S.CE_test,  'Cross-entropy (lower is better)', '%.3f', false;
+          S.ECE_mean, 'ECE (lower is better)',           '%.3f', false;
+          S.time,     'Time [s]',                        '%.0f', false};
+for a = 1:size(panels, 1)
+    subplot(2, 3, a); hold on;
     v = panels{a,1};
     for j = 1:J
         if isfinite(v(j))
@@ -304,7 +317,7 @@ for a = 1:4
     set(gca, 'XTick', 1:J, 'XTickLabel', names, 'XLim', [0.4 J+0.6]);
     vf = v(isfinite(v));
     if ~isempty(vf) && max(vf) > 0
-        if a == 1      % Accuracy は差が小さいので、下を切らずに 0 から
+        if panels{a,4}     % 確率の指標（Accuracy, LIK）は 0 から、上限は 1 まで
             ylim([0 min(1, max(vf)*1.15)]);
         else
             ylim([0 max(vf)*1.18]);
@@ -423,16 +436,17 @@ end
 %% 文字の要約と、指標の保存
 fid = fopen(fullfile(outdir, 'summary.txt'), 'w');
 fprintf(fid, '%s : %d test entries, %d train entries\n\n', tag, nt, numel(ytr));
-fprintf(fid, '%-10s %5s %6s %9s %9s %9s %10s %10s %8s %7s %7s %9s\n', ...
+fprintf(fid, '%-10s %5s %6s %9s %9s %9s %10s %10s %9s %9s %8s %7s %7s %9s\n', ...
         'Method', 'Rank', 'EMiter', 'Accuracy', ...
-        'Acc(+-1)', 'P(+-1)', 'CE_test', 'CE_train', 'ECE', 'MAE', 'RMSE', 'Time[s]');
+        'Acc(+-1)', 'P(+-1)', 'CE_test', 'CE_train', 'LIK_test', 'LIK_tr', 'ECE', 'MAE', 'RMSE', 'Time[s]');
 for j = 1:J
-    fprintf(fid, '%-10s %5g %6g %9.4f %9.4f %9.4f %10.4f %10.4f %8.4f %7.4f %7.4f %9.2f\n', ...
+    fprintf(fid, '%-10s %5g %6g %9.4f %9.4f %9.4f %10.4f %10.4f %9.4f %9.4f %8.4f %7.4f %7.4f %9.2f\n', ...
             names{j}, S.rank(j), S.iter(j), ...
             S.accuracy(j), S.accuracy1(j), S.prob_pm1(j), S.CE_test(j), S.CE_train(j), ...
-            S.ECE_mean(j), S.MAE(j), S.RMSE(j), S.time(j));
+            S.LIK_test(j), S.LIK_train(j), S.ECE_mean(j), S.MAE(j), S.RMSE(j), S.time(j));
 end
 fprintf(fid, '(Rank = 選ばれたランク, EMiter = EB で使った EM の回数。ない手法は NaN)\n');
+fprintf(fid, '(LIK = 正解のカテゴリの予測確率の平均 mean(P(Y = y))。大きいほど良い。_tr は学習セル)\n');
 fprintf(fid, '\nECE by threshold P(Y<=c):\n');
 for j = 1:J
     fprintf(fid, '%-10s %s\n', names{j}, sprintf(' %.4f', S.ECE(j,:)));

@@ -28,7 +28,7 @@ function [mu,SIGMA,pred_EB,cnt,theta, M_pred] = EB2_ordered(Y,nmc,max_iter, k, E
     p = size(Y,1);
     q = size(Y,2);
     % mu = zeros(q,1);
-    SIGMA = eye(q);
+    % SIGMA = eye(q);
 
     theta = zeros(k+1,1);
     omega = ~isnan(Y);
@@ -38,8 +38,6 @@ function [mu,SIGMA,pred_EB,cnt,theta, M_pred] = EB2_ordered(Y,nmc,max_iter, k, E
     theta(k+1) = inf;
     cumfreq = cumsum(accumarray(y_omega,1,[k 1]))/nobs;   % 累積相対度数
     theta(2:k) = norminv(cumfreq(1:k-1));
-    mu = -theta(2)*ones(q,1);
-    theta = theta - theta(2);
 
     % 同じ値（または逆転）があれば、前の値より少し大きくする
     delta = 1e-3;
@@ -49,8 +47,25 @@ function [mu,SIGMA,pred_EB,cnt,theta, M_pred] = EB2_ordered(Y,nmc,max_iter, k, E
         end
     end
 
+    a = theta(2);
+    theta = theta - theta(2);
+    s = 1;
+    if k >= 3
+        s = 1/(theta(3));
+    end
+    mu = -s*a*ones(q,1);
+    theta = s*theta;
+    SIGMA = eye(q);
+    if s > 1
+        SIGMA = (s^2-1)*eye(q);
+    end
+    
     Z = zeros(p,q);
-    M = zeros(p,q);%mvnrnd(zeros(1,q),SIGMA_prev,p);
+    M = ones(p,1)*mu';%mvnrnd(zeros(1,q),SIGMA_prev,p);
+    % θ の更新には約20本のサンプルだけ使う（nmc=100 なら5本に1本）。
+    % θ は数個のパラメータを nobs×20 項から推定するので MC 誤差は小さく、newton の計算とメモリが 1/5 になる
+    thin = max(1, floor(nmc/20));
+    n_theta = floor(nmc/thin);
     for cnt=1:max_iter
         mu_prev = mean(mu,2);
         SIGMA_prev = mean(SIGMA,3);
@@ -62,7 +77,7 @@ function [mu,SIGMA,pred_EB,cnt,theta, M_pred] = EB2_ordered(Y,nmc,max_iter, k, E
         mom1 = zeros(q,1);
         mom2 = zeros(q,q);
 
-        Mset = zeros(nobs,nmc);
+        Mset = zeros(nobs,n_theta);
 
         for mc=1:burnin+nmc
             for i=1:k
@@ -73,14 +88,18 @@ function [mu,SIGMA,pred_EB,cnt,theta, M_pred] = EB2_ordered(Y,nmc,max_iter, k, E
             if mc > burnin
                 mom1 = mom1+sum(M)'/p/nmc; %第1次元(行)についてp個を足す、つまり各列ごとに全行を合計する。1*qの行ベクトルになる
                 mom2 = mom2+M'*M/p/nmc;
-                Mset(:, mc - burnin) = M(omega);
+                isamp = mc - burnin;
+                if mod(isamp, thin) == 0   % θ 用には thin 本に1本だけ保存する
+                    Mset(:, isamp/thin) = M(omega);
+                end
             end
         end
 
         mu = mom1;
         SIGMA = mom2-mom1*mom1'; %分散の式を式変形
-        
-        theta = newton_theta(y_omega, Mset, theta, k, @normcdf, @normpdf, 1, 5, 2);
+
+        % Newton 1ステップ（前回の θ から始めるので1回でほぼ最適解に届く。Armijo 条件で Q は下がらない）
+        theta = newton_theta(y_omega, Mset, theta, k, @normcdf, @normpdf, 1, 1, 2:min(3,k));
         
         % for mc=1:burnin+nmc %N回
         %     if mc > burnin

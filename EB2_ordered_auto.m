@@ -47,14 +47,11 @@ y_test = Y(ind_test > 0);               % 検証用の観測値
 nobs = numel(loc_train);
 
 %% theta の初期値：M = 0 としたときの閾値（学習用データの累積相対度数から）
-SIGMA = eye(q);
 theta = zeros(k+1,1);
 theta(1) = -inf;
 theta(k+1) = inf;
 cumfreq = cumsum(accumarray(Y(loc_train), 1, [k 1]))/nobs;   % 累積相対度数
 theta(2:k) = norminv(cumfreq(1:k-1));
-mu = -theta(2)*ones(q,1);
-theta = theta - theta(2);
 
 % 同じ値（または逆転）があれば、前の値より少し大きくする
 delta = 1e-3;
@@ -64,13 +61,27 @@ for c = 3:k                      % theta(2) は基準、theta(3) から確認
     end
 end
 
+a = theta(2);
+theta = theta - theta(2);
+s = 1;
+if k >= 3
+    s = 1/(theta(3));
+end
+mu = -s*a*ones(q,1);
+theta = s*theta;
+SIGMA = eye(q);
+if s > 1
+    SIGMA = (s^2-1)*eye(q);
+end
+
+
 %best estimate in terms of the number of iterations of EM (temporary)
 
 mll  = -inf;
 
 %% EMの回数の候補ごとに、学習用データであてはめて、検証用データで比べる
 
-M = zeros(p,q);
+M = ones(p,1)*mu';
 
 for cnt = 1:max_iter
     cnt_test = cnt - 1;

@@ -1,0 +1,91 @@
+// causal_methods から下の呼び出し関係（A -> B は「A が B を呼ぶ」）
+// 作り方: リポジトリ直下で  dot -Tpng -Gdpi=220 docs_build/causal_code_note/deps.dot -o docs_build/causal_code_note/fig_deps.png
+// 抽出: コメントを除いた .m の識別子と既知の関数名を照合し、手で読んだ結果と突き合わせた（2026-12-03）
+digraph deps {
+  rankdir=LR;
+  newrank=true;
+  nodesep=0.10;
+  ranksep=0.75;
+  fontname="Hiragino Sans";
+  node [shape=box, style="rounded,filled", fillcolor="#ffffff", fontname="Menlo", fontsize=10.5, height=0.28, width=1.5, margin="0.07,0.03"];
+  edge [color="#555555", arrowsize=0.55, penwidth=0.85];
+
+  causal_methods [penwidth=2.4, fillcolor="#e6eefb"];
+
+  subgraph cluster_new {
+    label="causal/ の推定法（新規）"; fontsize=12; style="rounded,filled"; fillcolor="#efe8f8"; color="#a58cd0";
+    DiD_impute; DiD_probit; MCNNM; MMGN_FE; TraceNorm_FE; MaxNorm_FE; EB3; EB_ATT_draws;
+  }
+
+  subgraph cluster_old {
+    label="ルートの既存手法（変更なし）"; fontsize=12; style="rounded,dashed,filled"; fillcolor="#f6f6f6"; color="#999999";
+    EB1; EB2; MMGN; TraceNorm; MaxNorm;
+  }
+
+  subgraph cluster_sub {
+    label="causal/ の下請け"; fontsize=12; style="rounded,filled"; fillcolor="#efe8f8"; color="#a58cd0";
+    MMGN_FE_probit; Max_norm_FE;
+  }
+
+  subgraph cluster_fe {
+    label="causal/ の固定効果の部品"; fontsize=12; style="rounded,filled"; fillcolor="#e8f6f6"; color="#7fbfbf";
+    fe_design; fe_lsq_solver; fe_start; fe_probit; fe_center; fe_center_L;
+  }
+
+  subgraph cluster_ext {
+    label="ルート・comparison_methods/ の部品（変更なし）"; fontsize=12; style="rounded,dashed,filled"; fillcolor="#f6f6f6"; color="#999999";
+    obj_1bit; logObjectiveGeneral; spgSolver; projNucnorm; proj; trandnorm;
+    old_chain [label="MMGN_probit_auto → MMGN_probit\lTraceNorm_auto → spgSolver ほか\lMaxNorm_auto_modified\l  → Max_norm_modified → proj\l", fontsize=9.5, fontname="Hiragino Sans"];
+  }
+
+  // 窓口
+  causal_methods -> {DiD_impute DiD_probit MCNNM MMGN_FE TraceNorm_FE MaxNorm_FE EB3 EB_ATT_draws};
+  causal_methods -> {EB1 EB2 MMGN TraceNorm MaxNorm} [color="#999999", style=dashed];
+
+  // 新しい手法
+  DiD_impute -> fe_design;
+  DiD_impute -> fe_lsq_solver;
+  DiD_probit -> fe_design;
+  DiD_probit -> fe_probit;
+  MMGN_FE -> MMGN_FE_probit;
+  MMGN_FE -> fe_design;
+  MMGN_FE -> fe_start;
+  MMGN_FE -> obj_1bit;
+  MMGN_FE_probit -> fe_center;
+  MMGN_FE_probit -> obj_1bit;
+  TraceNorm_FE -> fe_design;
+  TraceNorm_FE -> fe_start;
+  TraceNorm_FE -> fe_probit;
+  TraceNorm_FE -> fe_center_L;
+  TraceNorm_FE -> spgSolver;
+  TraceNorm_FE -> projNucnorm;
+  TraceNorm_FE -> logObjectiveGeneral;
+  TraceNorm_FE -> obj_1bit;
+  MaxNorm_FE -> Max_norm_FE;
+  MaxNorm_FE -> fe_design;
+  MaxNorm_FE -> fe_start;
+  MaxNorm_FE -> fe_probit;
+  MaxNorm_FE -> fe_center_L;
+  MaxNorm_FE -> obj_1bit;
+  Max_norm_FE -> fe_lsq_solver;
+  Max_norm_FE -> proj;
+  Max_norm_FE -> obj_1bit;
+  EB3 -> trandnorm;
+  EB_ATT_draws -> trandnorm;
+
+  // 部品どうし
+  fe_start -> fe_probit;
+
+  // 既存手法（灰色）
+  EB1 -> trandnorm [color="#999999", style=dashed];
+  EB2 -> trandnorm [color="#999999", style=dashed];
+  MMGN -> old_chain [color="#999999", style=dashed];
+  TraceNorm -> old_chain [color="#999999", style=dashed];
+  MaxNorm -> old_chain [color="#999999", style=dashed];
+
+  // 段（左から：窓口 / 手法 / 下請け / 部品 / 外部）
+  { rank=same; DiD_impute; DiD_probit; MCNNM; MMGN_FE; TraceNorm_FE; MaxNorm_FE; EB3; EB_ATT_draws; EB1; EB2; MMGN; TraceNorm; MaxNorm; }
+  { rank=same; MMGN_FE_probit; Max_norm_FE; }
+  { rank=same; fe_design; fe_lsq_solver; fe_start; fe_probit; fe_center; fe_center_L; }
+  { rank=same; obj_1bit; logObjectiveGeneral; spgSolver; projNucnorm; proj; trandnorm; old_chain; }
+}

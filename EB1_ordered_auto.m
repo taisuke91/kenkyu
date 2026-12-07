@@ -61,6 +61,15 @@ for c = 3:k                      % theta(2) は基準、theta(3) から確認
         theta(c) = theta(c-1) + delta;
     end
 end
+theta = sqrt(2)*theta;
+
+% スケールを固定する閾値：0 から一番遠い閾値を選ぶ（EB1_ordered と同じ決め方）
+% （0 の閾値を固定しても、c*0 = 0 なのでスケールは決まらない）
+[theta_absmax, j_fix] = max(abs(theta(2:k)));
+j_fix = j_fix + 1;                       % theta の番号に直す（theta(1) = -Inf の分）
+if theta_absmax < 1e-6
+    warning('EB1_ordered_auto: 有限の閾値がすべて 0 なので、閾値ではスケールを固定できません');
+end
 
 %best estimate in terms of the number of iterations of EM (temporary)
 
@@ -75,7 +84,7 @@ for cnt = 1:max_iter
 
     theta_prev = theta;
 
-    [SIGMA, theta, Mtestset, M] = EB1_ob_onestep(Y,ind_train, ind_test, k, M, SIGMA, theta, nmc, burnin);
+    [SIGMA, theta, Mtestset, M] = EB1_ob_onestep(Y,ind_train, ind_test, k, M, SIGMA, theta, nmc, burnin, j_fix);
 
 
     outs.CVloglik(cnt)    = loglikehood(y_test, theta_prev, Mtestset);
@@ -103,7 +112,8 @@ outs.CVloglikPer = outs.CVloglikPer(1:nrun);
 outs.CVtheta     = outs.CVtheta(1:nrun, :);
 
 %% 選んだ cnt で、観測すべてにあてはめ直す（初期値取り直す）
- [SIGMA_pred, pred_EB, cnt, theta_pred, M_pred] = EB1_ordered(Y,nmc,cnt_pred,k);
+ % 固定する閾値の番号 j_fix も検証と同じものを渡す（EPS は既定値と同じ 0）
+ [SIGMA_pred, pred_EB, cnt, theta_pred, M_pred] = EB1_ordered(Y,nmc,cnt_pred,k,0,0,j_fix);
 end
 
 

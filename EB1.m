@@ -20,12 +20,14 @@ function [SIGMA,pred_EB,cnt] = EB1(Y,nmc,max_iter,EPS_SIGMA)
     q = size(Y,2);
     pred_EB = zeros(p,q);
     SIGMA = eye(q);
+    
+    Z = zeros(p,q);
+    M = zeros(p,q);
+
     for cnt=1:max_iter
         SIGMA_prev = SIGMA;
         covM = (SIGMA_prev+eye(q))\SIGMA_prev;%A\bは Ax=b の解xを求める
         covM = (covM+covM')/2;
-        Z = 2*Y-1;
-        M = zeros(p,q);%mvnrnd(zeros(1,q),SIGMA_prev,p);
         pred_EB = zeros(p,q);
         SIGMA = zeros(q,q);
         
