@@ -1,0 +1,13 @@
+Method,k=4
+Naive,20
+DiD,20
+DiDprobit,20
+MCNNM,20
+MMGN,20
+TraceNorm,20
+MaxNorm,20
+MMGN_FE,20
+TraceNorm_FE,20
+MaxNorm_FE,20
+EB1,20
+EB2,20

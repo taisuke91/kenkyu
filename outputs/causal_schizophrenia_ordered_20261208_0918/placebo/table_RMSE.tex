@@ -1,0 +1,24 @@
+% \usepackage{booktabs} が必要
+\begin{table}[t]
+\centering
+\caption{RMSE of the ATT estimates for each value of $k$ (causal\_schizophrenia\_ordered\_placebo).}
+\label{tab:causal_schizophrenia_ordered_placebo}
+\begin{tabular}{lr}
+\toprule
+ & $k=4$ \\
+\midrule
+Naive & 0.3332 \\
+DiD & 0.1142 \\
+DiDprobit & 0.1266 \\
+MCNNM & 0.1116 \\
+MMGN & 0.2089 \\
+TraceNorm & 0.4507 \\
+MaxNorm & 0.3737 \\
+MMGN\_FE & 0.1341 \\
+TraceNorm\_FE & 0.1319 \\
+MaxNorm\_FE & 0.1319 \\
+EB1 & 0.3249 \\
+EB2 & 0.1051 \\
+\bottomrule
+\end{tabular}
+\end{table}

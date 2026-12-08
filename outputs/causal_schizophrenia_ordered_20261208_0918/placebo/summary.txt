@@ -1,0 +1,172 @@
+causal_schizophrenia_ordered_placebo : k = 4
+真の ATT の平均 : 0.0000
+
+[bias] 平均（件数）
+Naive             -0.318(20)
+DiD            -0.001031(20)
+DiDprobit       -0.06274(20)
+MCNNM         -0.0001085(20)
+MMGN             0.04204(20)
+TraceNorm          -0.44(20)
+MaxNorm          -0.3641(20)
+MMGN_FE         -0.06374(20)
+TraceNorm_FE    -0.05858(20)
+MaxNorm_FE      -0.05858(20)
+EB1              -0.3107(20)
+EB2              0.02267(20)
+
+[RMSE] 平均（件数）
+Naive             0.3332(20)
+DiD               0.1142(20)
+DiDprobit         0.1266(20)
+MCNNM             0.1116(20)
+MMGN              0.2089(20)
+TraceNorm         0.4507(20)
+MaxNorm           0.3737(20)
+MMGN_FE           0.1341(20)
+TraceNorm_FE      0.1319(20)
+MaxNorm_FE        0.1319(20)
+EB1               0.3249(20)
+EB2               0.1051(20)
+
+[ATT] 平均（件数）
+Naive             -0.318(20)
+DiD            -0.001031(20)
+DiDprobit       -0.06274(20)
+MCNNM         -0.0001085(20)
+MMGN             0.04204(20)
+TraceNorm          -0.44(20)
+MaxNorm          -0.3641(20)
+MMGN_FE         -0.06374(20)
+TraceNorm_FE    -0.05858(20)
+MaxNorm_FE      -0.05858(20)
+EB1              -0.3107(20)
+EB2              0.02267(20)
+
+[ATTcum_err] 平均（件数）
+Naive              0.106(20)
+DiD               0.0388(20)
+DiDprobit        0.04076(20)
+MCNNM             0.0383(20)
+MMGN              0.1107(20)
+TraceNorm         0.1499(20)
+MaxNorm           0.1234(20)
+MMGN_FE          0.06732(20)
+TraceNorm_FE     0.06729(20)
+MaxNorm_FE       0.06729(20)
+EB1                0.104(20)
+EB2              0.04909(20)
+
+[logloss_unobs] 平均（件数）
+Naive               1.31(20)
+DiD                5.708(20)
+DiDprobit          2.337(20)
+MCNNM              5.661(20)
+MMGN               8.369(20)
+TraceNorm          3.191(20)
+MaxNorm            2.159(20)
+MMGN_FE            1.182(20)
+TraceNorm_FE       1.182(20)
+MaxNorm_FE         1.182(20)
+EB1                1.296(20)
+EB2                1.239(20)
+
+[LIK_unobs] 平均（件数）
+Naive              0.345(20)
+DiD               0.4851(20)
+DiDprobit         0.5115(20)
+MCNNM             0.4848(20)
+MMGN              0.4985(20)
+TraceNorm         0.4279(20)
+MaxNorm           0.4466(20)
+MMGN_FE            0.396(20)
+TraceNorm_FE      0.3956(20)
+MaxNorm_FE        0.3956(20)
+EB1               0.3508(20)
+EB2               0.3137(20)
+
+[accuracy_unobs] 平均（件数）
+Naive             0.4234(20)
+DiD               0.5497(20)
+DiDprobit         0.5664(20)
+MCNNM             0.5497(20)
+MMGN              0.4997(20)
+TraceNorm         0.4994(20)
+MaxNorm           0.4722(20)
+MMGN_FE           0.5454(20)
+TraceNorm_FE      0.5419(20)
+MaxNorm_FE        0.5419(20)
+EB1               0.4231(20)
+EB2               0.4191(20)
+
+[ECE_unobs] 平均（件数）
+Naive              0.106(20)
+DiD              0.09271(20)
+DiDprobit         0.1285(20)
+MCNNM            0.09225(20)
+MMGN              0.2207(20)
+TraceNorm         0.1604(20)
+MaxNorm           0.1575(20)
+MMGN_FE          0.08831(20)
+TraceNorm_FE     0.08837(20)
+MaxNorm_FE       0.08837(20)
+EB1               0.1104(20)
+EB2              0.06951(20)
+
+[RPS_unobs] 平均（件数）
+Naive             0.1854(20)
+DiD                0.153(20)
+DiDprobit         0.1551(20)
+MCNNM             0.1529(20)
+MMGN              0.2231(20)
+TraceNorm         0.1823(20)
+MaxNorm           0.1796(20)
+MMGN_FE            0.143(20)
+TraceNorm_FE       0.143(20)
+MaxNorm_FE         0.143(20)
+EB1               0.1826(20)
+EB2               0.1679(20)
+
+[cover] 平均（件数）
+EB1                 0.05(20)
+EB2                 0.95(20)
+
+[len] 平均（件数）
+EB1               0.2968(20)
+EB2               0.3605(20)
+
+[time] 平均（件数）
+Naive          0.0003365(20)
+DiD             0.004553(20)
+DiDprobit         0.1801(20)
+MCNNM            0.02043(20)
+MMGN              0.2428(20)
+TraceNorm         0.5429(20)
+MaxNorm            12.56(20)
+MMGN_FE           0.6027(20)
+TraceNorm_FE      0.6945(20)
+MaxNorm_FE         11.46(20)
+EB1               0.7099(20)
+EB2               0.9207(20)
+
+[rank] 平均（件数）
+MMGN                1.05(20)
+TraceNorm              1(20)
+MaxNorm                1(20)
+MMGN_FE                0(20)
+TraceNorm_FE           0(20)
+MaxNorm_FE             0(20)
+
+[rank] 選ばれたランク：中央値・範囲・度数（値:回数）
+MMGN
+  k=4        中央値 1, 範囲 [1, 2], 度数 1:19  2:1
+TraceNorm
+  k=4        中央値 1, 範囲 [1, 1], 度数 1:20
+MaxNorm
+  k=4        中央値 1, 範囲 [1, 1], 度数 1:20
+MMGN_FE
+  k=4        中央値 0, 範囲 [0, 0], 度数 0:20
+TraceNorm_FE
+  k=4        中央値 0, 範囲 [0, 0], 度数 0:20
+MaxNorm_FE
+  k=4        中央値 0, 範囲 [0, 0], 度数 0:20

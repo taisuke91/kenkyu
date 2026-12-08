@@ -174,3 +174,68 @@ unit,time,y,w,x1,x2
 - **`*_FE` の過学習とリッジ $\lambda$。** 観測が少ない（1 行あたり数十件程度の）データでは、低ランク部分を足すと固定効果だけより悪くなることがあり（incidental parameter の問題、元の MMGN でも同様）、その場合はランク選択が $r=0$（DiD-probit）を選びます。固定効果へのリッジは効果があり、p=600, q=60, 観測 50%, ランク 2＋固定効果 ±1.5 の人工データ（未観測セルの KL）では、$\lambda=0\to1$ で MMGN_FE 0.117→0.107、MaxNorm_FE 0.095→0.092、TraceNorm_FE 0.108→0.064（元の TraceNorm は 0.092、$\lambda=5$ では 0.076）でした。`opts.lambda` で変えられます。
 - 計算時間：人工データ（p=1000, q=100）は MaxNorm 系と EB が支配的です。まず `nmc` を小さくして試してください。Jester は `TraceNorm_auto` / `MMGN_probit_auto` 内のフル SVD で大きなメモリを使うので、`nrow` で行数を減らせます。
 - Octave でも動作確認しています（MATLAB 版の Statistics Toolbox 相当の関数が必要）。
+
+## 順序変数版（ordered probit）
+
+結果変数が k 段階の順序変数（1..k）のときの版です。流れは二値版と同じで、処置セルの Y(0) について各カテゴリの確率 P(Y0 = c) を補完します。
+
+- **モデル：** Y_it = c ⇔ θ_c < M_it + ε_it ≤ θ_{c+1}、ε ~ N(0, σ²)、M_it = L_it + a_i + b_t +（共変量項）
+- **ATT（カテゴリの番号の差）：** mean_{処置セル}(Y_it − E[Y0_it])
+- **累積 ATT：** ATT_cum(c−1) = mean_{処置セル}(1{Y_it ≥ c} − P(Y0_it ≥ c))、c = 2..k。ATT はこれらの和になります。
+
+### ファイルの置き場所
+
+| 置き場所 | ファイル | 内容 |
+|---|---|---|
+| ルート | `causal_demo_ordered.m` | 人工データ（1 設定） |
+| ルート | `causal_varying_conf_ordered.m` | 交絡の強さを変える |
+| ルート | `causal_schizophrenia_ordered.m` | 統合失調症データ（4 段階のまま）。無作為化ベンチマークとプラセボ検証 |
+| causal/ | `gen_causal_panel_ordered.m` | 人工データの生成（gen_causal_panel の潜在指標を k 段階にする。閾値の既定は等頻度、`gopt.theta` で指定可） |
+| causal/ | `causal_methods_ordered.m`, `causal_metrics_ordered.m`, `causal_store_ordered.m`, `causal_summary_ordered.m` | 手法の実行・評価・保存・表示 |
+| causal/ | `MMGN_FE_ordered.m`（`MMGN_FE_ordered_fit.m`）, `TraceNorm_FE_ordered.m`, `MaxNorm_FE_ordered.m` | 低ランク＋固定効果＋共変量の ordered probit |
+| causal/ | `EB3_ordered.m`, `EB3_ordered_auto.m`, `EB3_ob_onestep.m`, `EB3_ordered_init.m`, `EB3_mean_step.m` | 共変量つきの順序 EB（EB2_ordered に EB3 の事前平均を入れたもの。X = [] なら EB2_ordered と同じ） |
+| causal/ | `EB_ATT_draws_ordered.m` | EB の ATT の事後ドロー（信用区間） |
+| causal/ | `fe_oprobit.m`, `cum_linear_ordered.m` | 固定効果つき ordered probit、累積指標による線形の補完 |
+| causal/ | `ord_loglik.m`, `ord_probs.m`, `ord_mean.m`, `ord_thresholds.m`, `ord_init_thresholds.m`, `ord_start.m`, `ord_split.m` | 補助関数（対数尤度と勾配、閾値のニュートン法など） |
+
+図と表は二値版と同じ `export_causal_results.m` / `export_causal_att.m` で保存します（順序版だけの指標 ATTcum_err, LIK_unobs, RPS_unobs も扱うようにしました）。
+
+### 手法（`causal_methods_ordered.m`）
+
+手法の名前は二値版と同じにしてあるので、図では同じ色で描かれます。
+
+| 名前 | 順序版での中身 |
+|---|---|
+| Naive | 対照セルのカテゴリの頻度 |
+| DiD / DiDX / MCNNM | 1{Y ≥ c} ごとに DiD_impute / MCNNM（線形）。ATT にはクリップ前の和（= Y の TWFE）を使う |
+| DiDprobit / DiDprobitX | 二元固定効果つき ordered probit（`fe_oprobit`、リッジ `lambda_DiD` = 1e-2） |
+| MMGN / TraceNorm / MaxNorm | ルートの `MMGN_ordered` / `TraceNorm_ordered` / `MaxNorm_ordered`（固定効果なし） |
+| MMGN_FE / TraceNorm_FE / MaxNorm_FE | `*_FE_ordered`（ランク 0:max_rank をホールドアウトの対数尤度で選ぶ。0 は DiDprobit） |
+| EB1 / EB2 | ルートの `EB1_ordered_auto` / `EB2_ordered_auto`（`mopt.EB_auto = false` なら `EB1_ordered` / `EB2_ordered` を `iter_EB` 回） |
+| EB3 | `EB3_ordered_auto`（同上） |
+
+- `*_FE_ordered` の閾値はすべて自由（罰則なし）にして、全体の水準を担わせています。固定効果にはリッジ（`mopt.lambda_FE` = 1）をかけます。θ_2 を固定すると、水準が罰則つきの a_i に入ってしまいます。統合失調症データでは、そのせいで観測の少ない個体の分布が歪みました。
+- EB1 / EB2 / EB3 の閾値の扱いは EB1_ordered / EB2_ordered のままです。
+
+### 評価指標（`causal_metrics_ordered.m`）
+
+- **ATT の誤差：** bias, RMSE（ATT）、cumATT（累積 ATT の誤差の絶対値の平均）。
+- **予測確率（処置セル）：** KL（`KL_ordered`）、Hellinger（`hellinger_bernoulli_ordered`）、log loss / LIK / accuracy / ECE（`calib_ordered`）、RPS。varying_p_ordered.m と同じ定義です。
+- **その他：** cover / len（EB の信用区間）、time、rank、iter（EB の EM 回数 T*）。
+- Oracle には真の P0 を使います。
+
+### 動作確認（Octave、小規模）
+
+- 人工データ（p = 150, q = 20, k = 5）とプラセボ検証で、全 15 手法と表の保存まで通しました。
+- 統合失調症データの ATT はベンチマーク −0.604 に対して次のとおりです。
+
+| 手法 | ATT |
+|---|---|
+| EB2 | −0.610 |
+| DiD | −0.657 |
+| MMGN_FE | −0.687 |
+| MMGN | −0.714 |
+| EB1 | −0.892 |
+| TraceNorm | −1.100 |
+
+- **プラセボ検証の乱数：** 手法の中（`*_auto`, `ord_split`, `MMGN_FE` など）で `rng(seed)` が呼ばれます。そのため、繰り返しの最初に乱数の種を置かないと、2 回目以降の偽の処置群がすべて同じになります。`causal_schizophrenia_ordered.m` では各回の最初に `rng(rep)` を置きました。

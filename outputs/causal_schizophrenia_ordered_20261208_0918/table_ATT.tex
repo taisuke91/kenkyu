@@ -1,0 +1,24 @@
+% \usepackage{booktabs} が必要
+\begin{table}[t]
+\centering
+\caption{ATT of the actual treatment (causal\_schizophrenia\_ordered). The 95\% credible interval is given for the empirical Bayes methods only. Computation time is given in seconds.}
+\label{tab:causal_schizophrenia_ordered}
+\begin{tabular}{lrrrrr}
+\toprule
+ & ATT & lower & upper & time & rank \\
+\midrule
+Naive & -0.8882 & -- & -- & 0.00 & -- \\
+DiD & -0.6566 & -- & -- & 0.03 & -- \\
+DiDprobit & -0.7764 & -- & -- & 0.37 & -- \\
+MCNNM & -0.6615 & -- & -- & 0.06 & -- \\
+MMGN & -0.7161 & -- & -- & 0.57 & 1 \\
+TraceNorm & -1.0999 & -- & -- & 0.78 & 1 \\
+MaxNorm & -0.9812 & -- & -- & 10.48 & 1 \\
+MMGN\_FE & -0.6952 & -- & -- & 0.89 & 0 \\
+TraceNorm\_FE & -0.6897 & -- & -- & 0.97 & 0 \\
+MaxNorm\_FE & -0.6897 & -- & -- & 9.92 & 0 \\
+EB1 & -0.8999 & -0.9565 & -0.8351 & 0.92 & -- \\
+EB2 & -0.6221 & -0.7033 & -0.5401 & 1.28 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
