@@ -1,4 +1,4 @@
-function [pred_Trace, Mhat_Trace, rank_Trace, theta, fe] = TraceNorm_ordered_FE(Y, k, ind_omega, sigma, max_rank)
+function [pred_Trace, Mhat_Trace, rank_Trace, theta, fe] = TraceNorm_ordered_FE(Y, k, ind_omega, max_rank)
 % TraceNorm 順序版＋二元固定効果のラッパー。TraceNorm_ordered.m と同じ呼び出し方・同じ返り値の形にする。
 %   Y_ij = c  <=>  theta(c) < L_ij + alpha_i + beta_j + Z_ij <= theta(c+1)
 %   ||L||_* <= 5*sqrt(p*q*r)、固定効果は罰則なし、beta_1 = 0、theta(2) は固定
@@ -9,7 +9,6 @@ function [pred_Trace, Mhat_Trace, rank_Trace, theta, fe] = TraceNorm_ordered_FE(
 % Mhat_Trace : L + alpha + beta'（観測がすべて k / 1 の個体・時点は ±Inf、観測のない個体は NaN）
 % rank_Trace : 選ばれたランク、theta : 閾値 (k+1)×1
 % fe         : （省略可）alpha, beta, L, outs をまとめた構造体
-% sigma ≠ 1 のときは、Z の標準偏差が 1 になる尺度で推定し、Mhat と theta を sigma 倍して返す。
 
 options = struct();
 options.iterations = 1e4;
@@ -28,7 +27,6 @@ X(isnan(Y)) = 0;
     @(x) normcdf(x), @(x) normpdf(x), rSeq, rate, seed, alpha*ones(size(X)), options);
 pred_Trace = ordered_pred(theta, Mhat, k);
 
-Mhat_Trace = sigma*Mhat;
-theta = sigma*theta;
-fe = struct('alpha', sigma*a, 'beta', sigma*b, 'L', sigma*L, 'outs', outs);
+Mhat_Trace = Mhat;
+fe = struct('alpha', a, 'beta', b, 'L', L, 'outs', outs);
 end

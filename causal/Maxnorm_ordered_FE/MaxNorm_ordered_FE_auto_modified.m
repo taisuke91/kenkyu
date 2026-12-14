@@ -8,7 +8,6 @@ function [Mhat_Max, rhat, theta, err, outs, alpha_fe, beta_fe, L_Max] = ...
 %   Y         : observed ordinal matrix (1..k); unobserved entries should be 0
 %   ind_omega : observation mask (0/1)
 %   f, fprime : sigma = 1 の正規分布の CDF と密度
-%   M         : 使わない（元との互換のため。[] でよい）
 %   opts      : rSeq [0:5], maxiters [1000], tol [1e-4], stopping, seed [2022], rate [0.8],
 %               alpha（ノルムの上限の係数。必須）, tauSeq
 %
@@ -20,7 +19,7 @@ function [Mhat_Max, rhat, theta, err, outs, alpha_fe, beta_fe, L_Max] = ...
 %   outs      : CVloglik, Mcell など
 %   alpha_fe, beta_fe, L_Max : 固定効果と低ランク部分
 
-    if nargin < 7 || isempty(opts)
+    if nargin < 6 || isempty(opts)
         opts = struct();
     end
     opts = setDefaults(opts);

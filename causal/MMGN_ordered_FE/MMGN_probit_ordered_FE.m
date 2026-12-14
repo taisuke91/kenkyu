@@ -1,5 +1,5 @@
 function [U, V, theta, alpha, beta, relchange, obj, alphas, nBacktracks] = ...
-    MMGN_probit_ordered_FE(Y, k, ind_omega, sigma, R, U0, V0, theta, alpha, beta, varargin)
+    MMGN_probit_ordered_FE(Y, k, ind_omega, R, U0, V0, theta, alpha, beta, varargin)
 % MMGN 順序版に二元固定効果を加えたもの（ランク R を固定）。MMGN_probit_ordered.m をもとに、
 %   M = U*V' + alpha*1' + 1*beta'
 % として、各反復で
@@ -19,7 +19,6 @@ function [U, V, theta, alpha, beta, relchange, obj, alphas, nBacktracks] = ...
 % Y         : 観測値 1..k の行列（m×n）。未観測は 0
 % k         : カテゴリの数
 % ind_omega : あてはめに使うセルの指示ベクトル（列優先でベクトル化）
-% sigma     : ノイズの標準偏差。1 を想定（MMGN_ordered_FE で尺度をそろえて呼ぶ）
 % R         : ランク（0 でもよい）
 % U0, V0    : U と V の初期値（m×R、n×R）
 % theta     : 閾値の初期値 (k+1)×1。theta(1) = -Inf、theta(k+1) = Inf

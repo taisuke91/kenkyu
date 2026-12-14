@@ -1,4 +1,4 @@
-function [U, V, rhat, theta, outs, alpha, beta] = MMGN_ordered_FE_auto(Y, k, ind_omega, sigma, opts)
+function [U, V, rhat, theta, outs, alpha, beta] = MMGN_ordered_FE_auto(Y, k, ind_omega, opts)
 % MMGN 順序版＋二元固定効果。ランク r を観測の 80/20 の分割で選び（検証用の対数尤度が最大のもの）、
 % 選んだ r で観測すべてにあてはめ直す（MMGN_ordered_auto.m と同じ流れ）。r = 0 も候補に入る（= DiD）。
 %
@@ -6,7 +6,6 @@ function [U, V, rhat, theta, outs, alpha, beta] = MMGN_ordered_FE_auto(Y, k, ind
 % Y         : 観測値 1..k の行列。未観測は 0
 % k         : カテゴリの数
 % ind_omega : 観測の指示ベクトル（列優先でベクトル化）
-% sigma     : ノイズの標準偏差。1 を想定
 % opts      : rSeq、maxiters、tol、alpha0、thetaSteps、seed、rate、verbose（既定値は setDefaults）
 %
 % --OUTPUTS--
@@ -64,7 +63,7 @@ for rank_cand = 1:numR
     r  = rSeq(rank_cand);
     U0 = UU(:, 1:r)*sqrt(S(1:r, 1:r));
     V0 = VV(:, 1:r)*sqrt(S(1:r, 1:r));
-    [Ur, Vr, th, ar, br, relch] = MMGN_probit_ordered_FE(Y, k, ind_train, sigma, r, U0, V0, ...
+    [Ur, Vr, th, ar, br, relch] = MMGN_probit_ordered_FE(Y, k, ind_train, r, U0, V0, ...
                                                          theta_init, a0, b0, mmgnArgs{:});
     Mhat = Ur*Vr' + ar + br';
     ok = (ind_test > 0) & isfinite(Mhat(:));      % ±Inf / NaN の個体・時点はどの r でも同じなので除く
@@ -86,7 +85,7 @@ for rank_cand = 1:numR
 end
 
 %% 選んだ rhat で、観測すべてにあてはめ直す（選んだときの解から続ける）
-[U, V, theta, alpha, beta, ~, outs.obj] = MMGN_probit_ordered_FE(Y, k, ind_omega, sigma, rhat, ...
+[U, V, theta, alpha, beta, ~, outs.obj] = MMGN_probit_ordered_FE(Y, k, ind_omega, rhat, ...
                                               U00, V00, theta_best, a00, b00, mmgnArgs{:});
 if opts.verbose
     fprintf('選んだランク rhat = %d（最後のあてはめは %d 回）\n', rhat, numel(outs.obj));
