@@ -62,7 +62,7 @@ function [Mhat_Max, rhat, theta, err, outs] = MaxNorm_ordered_auto_modified(Y, k
 
     ytest = Y(ind_test > 0);
 
-    rhat = rSeq(1); %rank候補
+    rhat = rSeq(1); %再良rankをとりあえず設定
     bestCV = -inf;
     bestInitU = [];
     bestInitV = [];
